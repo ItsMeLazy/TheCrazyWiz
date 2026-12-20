@@ -1,10 +1,9 @@
 /* ==========================================================================
-   TheCrazyWiz — Static Hero & Top Navbar
-   Crafted for crisp visuals and smooth performance on lower-end systems.
+   TheCrazyWiz — Full-Viewport Responsive Hero & Top Navbar
    ========================================================================== */
 
 :root {
-  /* Sky Gradient Palette (sampled from Hero_Section_-_Website.png) */
+  /* Sky Gradient Palette */
   --sky-top: #006184;
   --sky-upper: #0179ab;
   --sky-mid-upper: #0189b3;
@@ -29,12 +28,20 @@
   --orange-hover: #f58c2e;
 
   /* Typography */
-  --font-ui: "Barlow Condensed", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-whimsy: "Pompiere", Georgia, serif;
-  --font-cta: "Yanone Kaffeesatz", "Barlow Condensed", sans-serif;
+  --font-display-ui: "Medula One", "Barlow Condensed", sans-serif;
+  --font-input: "Barlow Condensed", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-disclaimer: "Roboto Condensed", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-whimsy: "Zen Loop", Georgia, serif;
+  --font-about: "DynaPuff", cursive;
+  --font-heading: "Smythe", Georgia, serif;
 
-  /* Layout */
-  --stage-max: 1180px;
+  /* Viewport-Responsive Scaling Unit (adapts cleanly to both width & height) */
+  --hero-unit: min(1vw, 1.56vh);
+  --wizard-w: clamp(290px, calc(var(--hero-unit) * 35.5), 510px);
+
+  /* Live Wind Reactive Variables (driven by script.js gust engine) */
+  --wind: 0;
+  --wind-flutter: 0;
 }
 
 /* Reset */
@@ -52,8 +59,8 @@ html {
 }
 
 body {
-  min-height: 100vh;
-  font-family: var(--font-ui);
+  min-height: 100svh;
+  font-family: var(--font-input);
   color: var(--teal-ink);
   background: var(--ground-ice);
   overflow-x: hidden;
@@ -75,7 +82,7 @@ body {
 }
 
 /* ==========================================================================
-   Top Navigation Bar
+   Top Navigation Bar (Medula One for Creative / Dev)
    ========================================================================== */
 
 .navbar {
@@ -84,7 +91,7 @@ body {
   left: 0;
   right: 0;
   z-index: 50;
-  padding: 18px clamp(20px, 4.2vw, 54px);
+  padding: clamp(14px, 2vh, 22px) clamp(20px, 4.2vw, 54px);
   pointer-events: none;
 }
 
@@ -105,10 +112,11 @@ body {
   width: fit-content;
   color: var(--white);
   text-decoration: none;
-  font-family: var(--font-ui);
-  font-size: clamp(1.15rem, 1.45vw, 1.42rem);
-  font-weight: 500;
-  letter-spacing: 0.03em;
+  font-family: var(--font-display-ui);
+  font-size: clamp(1.5rem, 2vw, 1.95rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1;
   padding: 6px 4px;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
@@ -169,23 +177,24 @@ body {
 
 .navbar__logo {
   display: block;
-  width: clamp(36px, 3.6vw, 46px);
+  width: clamp(36px, 3.4vw, 44px);
   height: auto;
 }
 
 /* ==========================================================================
-   Hero Section & Sky Backdrop
+   Full-Viewport Hero Section & Sky Backdrop
    ========================================================================== */
 
 .hero {
   position: relative;
   width: 100%;
-  min-height: 100vh;
-  padding: clamp(72px, 8vh, 90px) 16px clamp(28px, 4vh, 48px);
+  min-height: 100svh;
+  /* Generous clearance below top logo, zero wasted bottom gap */
+  padding: clamp(86px, 10.5vh, 118px) 16px clamp(14px, 2.4vh, 28px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
   overflow: hidden;
   background: linear-gradient(
     180deg,
@@ -212,12 +221,13 @@ body {
 /* Flying Birds */
 .hero__birds {
   position: absolute;
-  top: clamp(64px, 8vh, 96px);
-  right: clamp(8%, 18vw, 24%);
-  width: clamp(84px, 10vw, 132px);
+  top: clamp(78px, 10vh, 118px);
+  right: clamp(9%, 17vw, 24%);
+  width: clamp(76px, 9vw, 122px);
   height: auto;
   opacity: 0.96;
-  animation: birds-drift 10s ease-in-out infinite alternate;
+  transform: translate3d(calc(var(--wind) * 14px), calc(var(--wind) * -3px), 0);
+  transition: transform 0.35s ease-out;
 }
 
 /* Floating Background Clouds */
@@ -228,47 +238,68 @@ body {
 }
 
 .cloud--left {
-  top: clamp(195px, 25vh, 275px);
-  left: clamp(-24px, 0.5vw, 18px);
-  width: clamp(145px, 20vw, 245px);
-  animation: cloud-float 11s ease-in-out infinite alternate;
+  top: clamp(185px, 25vh, 285px);
+  left: clamp(-24px, 1vw, 22px);
+  width: clamp(135px, 17vw, 225px);
+  transform: translate3d(calc(var(--wind) * 18px), 0, 0);
+  animation: cloud-float 13s ease-in-out infinite alternate;
 }
 
 .cloud--right-top {
-  top: clamp(190px, 24vh, 265px);
-  right: clamp(2%, 5.5vw, 90px);
-  width: clamp(92px, 11.5vw, 145px);
-  animation: cloud-float 13s ease-in-out infinite alternate-reverse;
+  top: clamp(180px, 24vh, 275px);
+  right: clamp(3%, 5.5vw, 96px);
+  width: clamp(86px, 10.5vw, 136px);
+  transform: translate3d(calc(var(--wind) * 22px), 0, 0);
+  animation: cloud-float 15s ease-in-out infinite alternate-reverse;
 }
 
 .cloud--right-bottom {
-  top: clamp(255px, 31vh, 345px);
-  right: -12px;
-  width: clamp(115px, 14vw, 180px);
-  animation: cloud-float 15s ease-in-out infinite alternate;
+  top: clamp(248px, 32vh, 360px);
+  right: -10px;
+  width: clamp(108px, 12.5vw, 168px);
+  transform: translate3d(calc(var(--wind) * 15px), 0, 0);
+  animation: cloud-float 17s ease-in-out infinite alternate;
 }
 
-/* Horizon, Sea & Central Teal Mountain */
+/* Horizon, Distant Mountain Silhouettes, Sea & Central Teal Mountain */
 .hero__landscape {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: clamp(72px, 10vh, 118px);
+  bottom: clamp(16px, 3vh, 42px);
   width: 100%;
-  height: clamp(280px, 42vh, 430px);
+  height: clamp(310px, 48vh, 520px);
   display: block;
 }
 
+/* Subtle Non-Continuous Wind Gust Strokes Overlay */
+.hero__wind {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.wind-stroke {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.52);
+  stroke-linecap: round;
+  will-change: stroke-dashoffset, opacity, transform;
+}
+
 /* ==========================================================================
-   Main Centered Stage
+   Main Centered Stage (Scales smoothly to fill 100% of desktop viewport)
    ========================================================================== */
 
 .hero__stage {
   position: relative;
   z-index: 3;
   width: 100%;
-  max-width: var(--stage-max);
-  margin: 0 auto;
+  max-width: 1320px;
+  margin: auto auto 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -277,10 +308,10 @@ body {
 /* Warm Golden Sun Behind Wizard */
 .hero__sun {
   position: absolute;
-  top: clamp(0px, 0.5vw, 8px);
+  top: calc(var(--wizard-w) * 0.015);
   left: 50%;
   transform: translateX(-50%);
-  width: clamp(245px, 31vw, 375px);
+  width: calc(var(--wizard-w) * 0.8);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: var(--sun-gold);
@@ -288,88 +319,143 @@ body {
   pointer-events: none;
 }
 
-/* Centerpiece: Flanking Whimsical Title + Wizard */
+/* Centerpiece: Wizard + Contour-Wrapped Headline Anchored Directly to Character */
 .hero__centerpiece {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 980px;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  min-height: clamp(300px, 38vw, 430px);
 }
 
-/* Whimsical Display Headline */
+/* Contour-Wrapped Display Headline (Zen Loop) Hugging the Wizard's Silhouette */
 .hero__title {
   position: absolute;
-  inset: 0;
+  top: calc(var(--wizard-w) * 0.365);
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 4;
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  padding: clamp(128px, 13.5vw, 178px) clamp(24px, 6.5vw, 84px) 0;
+  justify-content: center;
+  /* Gap tightly matches wizard's torso/neck so text hugs the character silhouette */
+  gap: calc(var(--wizard-w) * 0.42);
   font-family: var(--font-whimsy);
   font-weight: 400;
   color: var(--cream-ink);
-  text-shadow: 0 2px 14px rgba(0, 97, 132, 0.18);
+  text-shadow: 0 2px 12px rgba(0, 97, 132, 0.24);
   pointer-events: none;
   user-select: none;
+  white-space: nowrap;
 }
 
 .hero__title-side {
   display: flex;
   flex-direction: column;
-  line-height: 0.94;
-  letter-spacing: 0.04em;
+  line-height: 0.82;
+  letter-spacing: 0.03em;
 }
 
+/* Right-align left text so it wraps tightly around the wizard's left contour */
 .hero__title-side--left {
-  align-items: center;
-  text-align: center;
-  transform: translateX(clamp(-4px, 0.8vw, 12px));
+  align-items: flex-end;
+  text-align: right;
 }
 
+/* Left-align right text so it wraps tightly around the wizard's right contour */
 .hero__title-side--right {
-  align-items: center;
-  text-align: center;
-  transform: translateX(clamp(-16px, -1vw, 4px));
+  align-items: flex-start;
+  text-align: left;
 }
 
 .hero__title-line {
   position: relative;
   display: inline-block;
-  font-size: clamp(2.1rem, 4.4vw, 4.05rem);
+  font-size: calc(var(--wizard-w) * 0.145);
+  transform: scaleY(1.22);
+  transform-origin: center top;
+  margin-bottom: calc(var(--wizard-w) * 0.022);
+  -webkit-text-stroke: 0.22px rgba(246, 254, 255, 0.36);
+}
+
+/* Per-line silhouette contouring around hat brim -> backpack/staff -> cloak sleeves */
+.hero__title-line--l1 {
+  /* WELCOME tucks snugly under left hat brim near cheek/bird */
+  margin-right: calc(var(--wizard-w) * -0.02);
+}
+
+.hero__title-line--l2 {
+  /* TO MY curves slightly outward around the round backpack */
+  font-size: calc(var(--wizard-w) * 0.132);
+  margin-right: calc(var(--wizard-w) * 0.07);
+}
+
+.hero__title-line--l3 {
+  /* REALM hugs the lower backpack/cloak edge */
+  margin-right: calc(var(--wizard-w) * 0.09);
+}
+
+.hero__title-line--r1 {
+  /* ABOVE tucks snugly under right hat brim next to staff curl */
+  margin-left: calc(var(--wizard-w) * -0.01);
+}
+
+.hero__title-line--r2 {
+  /* THE hugs the staff/hand contour */
+  font-size: calc(var(--wizard-w) * 0.132);
+  margin-left: calc(var(--wizard-w) * 0.075);
+}
+
+.hero__title-line--r3 {
+  /* CLOUDS curves around the right teal sleeve */
+  margin-left: calc(var(--wizard-w) * 0.055);
+}
+
+.hero__title-line--accent {
+  font-style: italic;
 }
 
 .flourish {
   position: absolute;
   color: var(--cream-ink);
-  opacity: 0.92;
+  opacity: 0.9;
   pointer-events: none;
 }
 
 .flourish--left {
-  left: 50%;
-  bottom: -14px;
-  transform: translateX(-50%);
-  width: clamp(46px, 5vw, 68px);
+  right: 0;
+  bottom: calc(var(--wizard-w) * -0.044);
+  transform: scaleY(0.84);
+  width: calc(var(--wizard-w) * 0.24);
   height: auto;
 }
 
 .flourish--right {
-  top: -6px;
-  right: clamp(-38px, -3.8vw, -22px);
-  width: clamp(30px, 3.6vw, 46px);
+  top: -4px;
+  right: calc(var(--wizard-w) * -0.115);
+  transform: scaleY(0.84);
+  transform-origin: top left;
+  width: calc(var(--wizard-w) * 0.115);
   height: auto;
 }
 
-/* Wizard Illustration */
+.flourish--right-bottom {
+  left: 0;
+  bottom: calc(var(--wizard-w) * -0.04);
+  transform: scaleY(0.84);
+  width: calc(var(--wizard-w) * 0.22);
+  height: auto;
+}
+
+/* ==========================================================================
+   Wizard Illustration (Seam-Free Unified Cloth Warp + Pendulum Accessories)
+   ========================================================================== */
+
 .hero__wizard-wrap {
   position: relative;
   z-index: 3;
-  width: clamp(290px, 41vw, 470px);
-  margin-top: clamp(-2px, 0.3vw, 4px);
+  width: var(--wizard-w);
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -379,23 +465,75 @@ body {
   display: block;
   width: 100%;
   height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 24px rgba(0, 68, 92, 0.12));
+  overflow: visible;
+  filter: drop-shadow(0 10px 22px rgba(0, 68, 92, 0.14));
   animation: wizard-bob 6s ease-in-out infinite;
   will-change: transform;
 }
 
+/* Free-hanging accessories (no seams with body) swing naturally left -> right */
+.hero__wizard #hanging-star {
+  transform-box: view-box;
+  transform-origin: 285px 144px;
+  transform: rotate(calc(var(--wind) * -22deg + var(--wind-flutter) * 5deg));
+  transition: transform 0.18s ease-out;
+}
+
+.hero__wizard #earring-left {
+  transform-box: view-box;
+  transform-origin: 455px 408px;
+  transform: rotate(calc(var(--wind) * -13deg + var(--wind-flutter) * 3.5deg));
+  transition: transform 0.16s ease-out;
+}
+
+.hero__wizard #earring-right {
+  transform-box: view-box;
+  transform-origin: 612px 408px;
+  transform: rotate(calc(var(--wind) * -11deg + var(--wind-flutter) * 3deg));
+  transition: transform 0.16s ease-out;
+}
+
+/* Subtle synchronous body sway (moves as ONE solid piece, zero seams) */
+.hero__wizard #wizard-whole-sway {
+  transform-box: view-box;
+  transform-origin: 512px 1480px;
+  transform: rotate(calc(var(--wind) * 0.85deg + var(--wind-flutter) * 0.22deg));
+  transition: transform 0.24s ease-out;
+}
+
+/* Eye Blinking States (Open by default, blinks into original smiling arcs) */
+.hero__wizard #wizard-eyes-open {
+  transform-box: view-box;
+  transform-origin: 532px 373px;
+  opacity: 1;
+  transform: scaleY(1);
+  transition: opacity 0.07s ease, transform 0.08s ease;
+}
+
+.hero__wizard #wizard-eyes-closed {
+  opacity: 0;
+  transition: opacity 0.07s ease;
+}
+
+.hero__wizard.is-blinking #wizard-eyes-open {
+  opacity: 0;
+  transform: scaleY(0.15);
+}
+
+.hero__wizard.is-blinking #wizard-eyes-closed {
+  opacity: 1;
+}
+
 /* ==========================================================================
-   Foreground Fluffy Cloud + Curved Arrows + Newsletter CTA
+   Larger Responsive Foreground Fluffy Cloud + Two-Layer Arrows + CTA
    ========================================================================== */
 
 .hero__cloud-card {
   position: relative;
   z-index: 5;
-  width: 100%;
-  max-width: 1040px;
-  margin-top: clamp(-315px, -29vw, -225px);
-  padding: clamp(104px, 11.5vw, 148px) 24px clamp(36px, 4.2vw, 52px);
+  width: min(96vw, calc(var(--hero-unit) * 90), 1240px);
+  margin-top: calc(var(--wizard-w) * -0.65);
+  padding: clamp(104px, calc(var(--hero-unit) * 12.2), 164px) 28px clamp(32px, calc(var(--hero-unit) * 4.2), 56px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -411,24 +549,33 @@ body {
   pointer-events: none;
 }
 
-/* Hand-Drawn Curved Orange Arrows */
+/* Hand-Drawn Curved Orange Arrows (Two-Layer Depth Over Cloud Edge) */
 .hero__arrow {
   position: absolute;
-  top: clamp(26px, 3.2vw, 44px);
-  width: clamp(72px, 9.5vw, 116px);
+  top: clamp(24px, calc(var(--hero-unit) * 3.4), 52px);
+  width: clamp(72px, calc(var(--hero-unit) * 9.2), 126px);
   height: auto;
-  z-index: 3;
   pointer-events: none;
-  filter: drop-shadow(0 4px 8px rgba(194, 94, 14, 0.16));
+}
+
+/* Back loop sits behind the cloud body */
+.hero__arrow--back {
+  z-index: 0;
+}
+
+/* Front curve + arrowhead sweeps in front of the cloud body */
+.hero__arrow--front {
+  z-index: 3;
+  filter: drop-shadow(0 4px 8px rgba(194, 94, 14, 0.18));
 }
 
 .hero__arrow--left {
-  left: clamp(8%, 16vw, 185px);
+  left: clamp(7%, 13.5%, 170px);
   animation: arrow-nudge-left 3.6s ease-in-out infinite;
 }
 
 .hero__arrow--right {
-  right: clamp(8%, 16vw, 185px);
+  right: clamp(7%, 13.5%, 170px);
   animation: arrow-nudge-right 3.6s ease-in-out infinite;
 }
 
@@ -437,44 +584,47 @@ body {
   position: relative;
   z-index: 4;
   width: 100%;
-  max-width: 470px;
+  max-width: clamp(420px, calc(var(--hero-unit) * 52), 660px);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
 
+/* Want to know what's up here? -> Medula One (single line) */
 .hero__cta-heading {
-  font-family: var(--font-cta);
-  font-size: clamp(1.95rem, 3.3vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: 0.015em;
+  font-family: var(--font-display-ui);
+  font-size: clamp(1.7rem, calc(var(--hero-unit) * 3.75), 3.25rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
   color: var(--teal-ink);
-  margin-bottom: 18px;
+  white-space: nowrap;
+  margin-bottom: clamp(14px, 1.8vh, 22px);
 }
 
 /* Newsletter Form */
 .newsletter {
   width: 100%;
-  max-width: 430px;
+  max-width: clamp(350px, calc(var(--hero-unit) * 35), 470px);
   display: flex;
   align-items: stretch;
   background: var(--white);
   border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(23, 92, 116, 0.08);
+  box-shadow: 0 4px 18px rgba(23, 92, 116, 0.09);
   overflow: hidden;
 }
 
+/* Newsletter Input -> Barlow Condensed */
 .newsletter__input {
   flex: 1 1 auto;
   min-width: 0;
   border: 1.5px solid var(--input-border);
   border-right: none;
   border-radius: 8px 0 0 8px;
-  padding: 13px 16px;
-  font-family: var(--font-ui);
-  font-size: 1.15rem;
+  padding: clamp(11px, 1.3vh, 15px) 16px;
+  font-family: var(--font-input);
+  font-size: clamp(1.08rem, 1.25vw, 1.24rem);
   font-weight: 400;
   color: var(--teal-ink);
   background: var(--white);
@@ -492,18 +642,20 @@ body {
   box-shadow: inset 0 0 0 1px rgba(235, 127, 37, 0.25);
 }
 
+/* Submit Button -> Medula One */
 .newsletter__button {
   flex: 0 0 auto;
   border: none;
   border-bottom: 4px solid var(--orange-shadow);
   border-radius: 0 8px 8px 0;
-  padding: 12px clamp(22px, 3vw, 32px);
+  padding: clamp(9px, 1.1vh, 13px) clamp(22px, 2.8vw, 36px);
   background: linear-gradient(180deg, var(--orange-top) 0%, var(--orange-main) 100%);
   color: #fffaf3;
-  font-family: var(--font-cta);
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-family: var(--font-display-ui);
+  font-size: clamp(1.5rem, 1.85vw, 1.9rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1;
   cursor: pointer;
   transition: transform 0.14s ease, filter 0.18s ease, border-bottom-width 0.12s ease;
 }
@@ -522,10 +674,11 @@ body {
   outline-offset: -3px;
 }
 
+/* Small Disclaimer -> Roboto Condensed */
 .newsletter__caption {
-  margin-top: 12px;
-  font-family: var(--font-ui);
-  font-size: 0.92rem;
+  margin-top: clamp(10px, 1.3vh, 15px);
+  font-family: var(--font-disclaimer);
+  font-size: clamp(0.84rem, 0.95vw, 0.95rem);
   letter-spacing: 0.015em;
   color: var(--teal-muted);
   min-height: 1.25em;
@@ -552,25 +705,16 @@ body {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-5px);
   }
 }
 
 @keyframes cloud-float {
   0% {
-    transform: translateX(0);
+    margin-left: 0;
   }
   100% {
-    transform: translateX(12px);
-  }
-}
-
-@keyframes birds-drift {
-  0% {
-    transform: translate(0, 0);
-  }
-  100% {
-    transform: translate(-8px, -4px);
+    margin-left: 12px;
   }
 }
 
@@ -599,16 +743,8 @@ body {
    ========================================================================== */
 
 @media (max-width: 900px) {
-  .hero__title {
-    padding: clamp(92px, 16vw, 140px) clamp(10px, 3vw, 28px) 0;
-  }
-
-  .hero__title-side--left {
-    transform: translateX(4px);
-  }
-
-  .hero__title-side--right {
-    transform: translateX(-4px);
+  :root {
+    --wizard-w: clamp(255px, 46vw, 370px);
   }
 
   .hero__arrow--left {
@@ -621,42 +757,43 @@ body {
 }
 
 @media (max-width: 640px) {
+  :root {
+    --wizard-w: 255px;
+  }
+
   .navbar {
     padding: 14px 18px;
   }
 
   .hero {
-    padding-top: 76px;
-  }
-
-  .hero__sun {
-    width: 245px;
-    top: 8px;
+    padding-top: 84px;
+    justify-content: flex-start;
   }
 
   .hero__centerpiece {
     flex-direction: column;
     align-items: center;
-    min-height: auto;
   }
 
   .hero__title {
     position: static;
+    transform: none;
     order: 2;
-    padding: 0;
-    margin-top: -12px;
-    margin-bottom: 16px;
-    justify-content: center;
-    gap: 24px;
+    margin-top: -6px;
+    margin-bottom: 18px;
+    gap: 28px;
   }
 
   .hero__title-side--left,
   .hero__title-side--right {
-    transform: none;
+    align-items: center;
+    text-align: center;
   }
 
   .hero__title-line {
-    font-size: 1.95rem;
+    font-size: 2.05rem;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
   }
 
   .flourish--right {
@@ -665,12 +802,12 @@ body {
 
   .hero__wizard-wrap {
     order: 1;
-    width: 280px;
   }
 
   .hero__cloud-card {
-    margin-top: -86px;
-    padding: 88px 18px 36px;
+    width: 100%;
+    margin-top: -54px;
+    padding: 82px 18px 34px;
   }
 
   .hero__arrow {

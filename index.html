@@ -10,11 +10,11 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/lazywiz-logo.svg" />
 
-  <!-- Google Fonts for whimsical storybook display & crisp condensed UI -->
+  <!-- Google Fonts: Medula One, Barlow Condensed, Roboto Condensed, Zen Loop, plus DynaPuff Bold & Smythe for upcoming sections -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Pompiere&family=Yanone+Kaffeesatz:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=DynaPuff:wght@700&family=Medula+One&family=Roboto+Condensed:wght@400;500&family=Smythe&family=Zen+Loop:ital@0;1&display=swap"
     rel="stylesheet"
   />
 
@@ -111,202 +111,232 @@
         />
       </svg>
 
-      <!-- Distant Horizon, Water Shimmer, and Central Teal Mountain -->
+      <!-- Distant Horizon, Mountain Silhouettes, Water Shimmer, and Central Teal Mountain -->
       <svg
         class="hero__landscape"
-        viewBox="0 0 1440 420"
+        viewBox="0 0 1440 460"
         preserveAspectRatio="xMidYMax slice"
         fill="none"
       >
         <defs>
-          <linearGradient id="mtnMainGrad" x1="720" y1="30" x2="720" y2="380" gradientUnits="userSpaceOnUse">
+          <linearGradient id="farMtnGrad" x1="720" y1="150" x2="720" y2="320" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#58C6DA" stop-opacity="0.62" />
+            <stop offset="68%" stop-color="#7CDCE8" stop-opacity="0.48" />
+            <stop offset="100%" stop-color="#A8F0F6" stop-opacity="0.25" />
+          </linearGradient>
+          <linearGradient id="midMtnGrad" x1="720" y1="195" x2="720" y2="335" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4ABFD4" stop-opacity="0.58" />
+            <stop offset="72%" stop-color="#76DBE7" stop-opacity="0.46" />
+            <stop offset="100%" stop-color="#B0F3F8" stop-opacity="0.28" />
+          </linearGradient>
+          <linearGradient id="mtnMainGrad" x1="720" y1="55" x2="720" y2="410" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#87EFE9" />
             <stop offset="48%" stop-color="#4ED8D2" />
             <stop offset="100%" stop-color="#3CC8C4" />
           </linearGradient>
-          <linearGradient id="mtnShadeGrad" x1="900" y1="60" x2="1120" y2="370" gradientUnits="userSpaceOnUse">
+          <linearGradient id="mtnShadeGrad" x1="900" y1="85" x2="1120" y2="405" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#58DDD7" />
             <stop offset="100%" stop-color="#35C1BC" />
           </linearGradient>
-          <linearGradient id="waterGrad" x1="0" y1="265" x2="0" y2="420" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#90ECF5" />
-            <stop offset="35%" stop-color="#B9F5F8" />
+          <linearGradient id="waterGrad" x1="0" y1="305" x2="0" y2="460" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#8AE8F2" />
+            <stop offset="35%" stop-color="#B6F4F7" />
             <stop offset="100%" stop-color="#E7FAFD" />
           </linearGradient>
         </defs>
 
-        <!-- Distant Pale Mountain Silhouette -->
+        <!-- Far Distant Mountain Range Silhouette -->
         <path
-          d="M0 245 L58 205 L118 228 L175 186 L248 220 L318 184 L405 225 L510 170 L615 210 L825 210 L935 170 L1035 224 L1120 182 L1195 218 L1265 184 L1328 224 L1388 198 L1440 228 L1440 310 L0 310 Z"
-          fill="#9CF0F6"
-          opacity="0.78"
+          d="M0 268 L52 214 L110 242 L178 184 L246 226 L320 176 L402 222 L494 166 L588 214 L852 214 L946 164 L1038 220 L1116 174 L1192 224 L1268 182 L1338 236 L1394 202 L1440 232 L1440 340 L0 340 Z"
+          fill="url(#farMtnGrad)"
+        />
+
+        <!-- Closer Distant Mountain Ridge Silhouette -->
+        <path
+          d="M0 292 L78 242 L142 268 L224 220 L306 262 L384 228 L462 270 L978 270 L1056 226 L1144 264 L1228 218 L1304 266 L1378 234 L1440 264 L1440 345 L0 345 Z"
+          fill="url(#midMtnGrad)"
         />
 
         <!-- Sea Horizon Band -->
-        <rect x="0" y="268" width="1440" height="152" fill="url(#waterGrad)" />
+        <rect x="0" y="308" width="1440" height="152" fill="url(#waterGrad)" />
 
         <!-- Subtle Water Shimmer Lines (Left & Right) -->
         <g stroke="#E3FDFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85">
-          <line x1="18" y1="286" x2="88" y2="286" />
-          <line x1="56" y1="298" x2="132" y2="298" />
-          <line x1="8" y1="312" x2="62" y2="312" />
-          <line x1="1312" y1="286" x2="1402" y2="286" />
-          <line x1="1348" y1="299" x2="1428" y2="299" />
-          <line x1="1296" y1="313" x2="1364" y2="313" />
+          <line x1="18" y1="326" x2="88" y2="326" />
+          <line x1="56" y1="338" x2="132" y2="338" />
+          <line x1="8" y1="352" x2="62" y2="352" />
+          <line x1="1312" y1="326" x2="1402" y2="326" />
+          <line x1="1348" y1="339" x2="1428" y2="339" />
+          <line x1="1296" y1="353" x2="1364" y2="353" />
         </g>
 
         <!-- Central Teal Mountain Peak Behind the Cloud -->
         <path
-          d="M150 368 L410 148 L508 114 L720 34 L932 114 L1030 148 L1290 368 Z"
+          d="M130 422 L405 178 L508 140 L720 56 L932 140 L1035 178 L1310 422 Z"
           fill="url(#mtnMainGrad)"
         />
         <!-- Mountain Light Facet (Left Ridge) -->
         <path
-          d="M150 368 L410 148 L508 114 L620 72 L560 176 L468 232 L345 368 Z"
+          d="M130 422 L405 178 L508 140 L620 96 L560 206 L466 268 L335 422 Z"
           fill="#8BF2EC"
           opacity="0.65"
         />
         <!-- Mountain Deep Facet (Right Ridge) -->
         <path
-          d="M720 34 L932 114 L1030 148 L1290 368 L1085 368 L948 214 L828 164 Z"
+          d="M720 56 L932 140 L1035 178 L1310 422 L1095 422 L948 248 L828 196 Z"
           fill="url(#mtnShadeGrad)"
           opacity="0.9"
         />
       </svg>
     </div>
 
-    <!-- Main Centered Hero Stage -->
+    <!-- Subtle Non-Continuous Wind Gust Strokes Layer (Left -> Right) -->
+    <svg
+      id="hero-wind"
+      class="hero__wind"
+      viewBox="0 0 1440 820"
+      preserveAspectRatio="xMidYMid slice"
+      fill="none"
+      aria-hidden="true"
+    ></svg>
+
+    <!-- Main Centered Hero Stage (Full Viewport Responsive) -->
     <div class="hero__stage">
       <!-- Golden Sun Behind Wizard -->
       <div class="hero__sun" aria-hidden="true"></div>
 
-      <!-- Hero Display Headline + Wizard Centerpiece -->
+      <!-- Centerpiece: Wizard + Contour-Wrapped Headline Anchored Directly to Character -->
       <div class="hero__centerpiece">
+        <!-- Whimsical Animated Wizard Character (Layered Wizard.svg mounted by wizard-svg.js) -->
+        <div
+          id="wizard-stage"
+          class="hero__wizard-wrap"
+          role="img"
+          aria-label="Whimsical teal-robed wizard with a golden bird and wooden staff, blinking gently in the breeze"
+        >
+          <noscript>
+            <img
+              src="assets/Wizard.svg"
+              alt="Whimsical teal-robed wizard with a golden bird and wooden staff"
+              class="hero__wizard"
+              width="520"
+              height="780"
+            />
+          </noscript>
+        </div>
+
+        <!-- Contour-Wrapped Headline Hugging the Wizard's Silhouette -->
         <h1 class="hero__title">
           <span class="hero__title-side hero__title-side--left">
-            <span class="hero__title-line">WELCOME</span>
-            <span class="hero__title-line">TO MY</span>
-            <span class="hero__title-line hero__title-line--accent">
+            <span class="hero__title-line hero__title-line--l1">WELCOME</span>
+            <span class="hero__title-line hero__title-line--l2">TO MY</span>
+            <span class="hero__title-line hero__title-line--l3 hero__title-line--accent">
               REALM
-              <!-- Delicate Left Botanical Flourish -->
-              <svg class="flourish flourish--left" viewBox="0 0 80 32" fill="none" aria-hidden="true">
+              <!-- Delicate Left Art-Nouveau Flourish -->
+              <svg class="flourish flourish--left" viewBox="0 0 120 34" fill="none" aria-hidden="true">
                 <path
-                  d="M6 12 C18 24, 38 26, 54 14 C62 8, 70 10, 74 16"
+                  d="M6 12 C22 26, 46 28, 66 14 C78 6, 94 8, 102 18 C106 23, 100 28, 94 24 C90 21, 93 16, 98 17"
                   stroke="currentColor"
-                  stroke-width="1.5"
+                  stroke-width="1.35"
                   stroke-linecap="round"
                 />
-                <circle cx="14" cy="22" r="2.2" fill="currentColor" opacity="0.85" />
+                <path
+                  d="M28 22 C18 28, 10 24, 14 18"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                />
               </svg>
             </span>
           </span>
 
           <span class="hero__title-side hero__title-side--right">
-            <span class="hero__title-line">
+            <span class="hero__title-line hero__title-line--r1">
               ABOVE
               <!-- Delicate Right Leaf & Swirl Ornaments -->
-              <svg class="flourish flourish--right" viewBox="0 0 64 120" fill="none" aria-hidden="true">
+              <svg class="flourish flourish--right" viewBox="0 0 68 140" fill="none" aria-hidden="true">
                 <!-- Top leaves -->
                 <path
-                  d="M8 22 C22 10, 38 12, 46 22 C36 28, 20 28, 8 22 Z"
+                  d="M8 20 C24 8, 42 10, 50 20 C38 28, 22 28, 8 20 Z"
                   stroke="currentColor"
-                  stroke-width="1.5"
+                  stroke-width="1.3"
                   stroke-linejoin="round"
                 />
                 <path
-                  d="M6 34 C16 28, 30 32, 36 42 C24 44, 14 42, 6 34 Z"
+                  d="M6 36 C18 28, 34 32, 40 44 C26 46, 14 44, 6 36 Z"
                   stroke="currentColor"
-                  stroke-width="1.5"
+                  stroke-width="1.3"
                   stroke-linejoin="round"
                 />
-                <!-- Middle curl -->
+                <!-- Middle looping swirl -->
                 <path
-                  d="M12 52 C28 50, 38 62, 28 72 C20 79, 10 72, 16 64 C20 59, 26 62, 24 66"
+                  d="M10 56 C30 52, 42 66, 30 78 C20 86, 8 78, 15 69 C20 63, 28 66, 25 71"
                   stroke="currentColor"
-                  stroke-width="1.5"
+                  stroke-width="1.3"
                   stroke-linecap="round"
                 />
                 <!-- Lower floating leaf -->
                 <path
-                  d="M6 94 C18 82, 36 84, 42 94 C32 104, 16 104, 6 94 Z"
+                  d="M8 106 C20 94, 40 96, 46 106 C34 116, 18 116, 8 106 Z"
                   stroke="currentColor"
-                  stroke-width="1.5"
+                  stroke-width="1.3"
                   stroke-linejoin="round"
                 />
               </svg>
             </span>
-            <span class="hero__title-line">THE</span>
-            <span class="hero__title-line">CLOUDS</span>
+            <span class="hero__title-line hero__title-line--r2">THE</span>
+            <span class="hero__title-line hero__title-line--r3 hero__title-line--accent">
+              CLOUDS
+              <svg class="flourish flourish--right-bottom" viewBox="0 0 110 28" fill="none" aria-hidden="true">
+                <path
+                  d="M10 10 C28 24, 62 24, 86 12 C96 7, 104 12, 98 18"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
           </span>
         </h1>
-
-        <!-- Whimsical Wizard Character (Swap src to local SVG if preferred) -->
-        <div class="hero__wizard-wrap">
-          <img
-            src="assets/wizard.png"
-            alt="Whimsical teal-robed wizard with a golden bird and wooden staff"
-            class="hero__wizard"
-            width="520"
-            height="780"
-          />
-        </div>
       </div>
 
-      <!-- Foreground Fluffy Cloud + Curved Orange Arrows + Newsletter CTA -->
+      <!-- Larger Responsive Foreground Fluffy Cloud + Two-Layer Curved Orange Arrows + Newsletter CTA -->
       <section class="hero__cloud-card" aria-labelledby="newsletter-heading">
-        <!-- Left Hand-Drawn Orange Curved Arrow -->
-        <svg class="hero__arrow hero__arrow--left" viewBox="0 0 130 185" fill="none" aria-hidden="true">
+        <!-- Left Arrow BACK Loop (tucks behind cloud shoulder, z-index: 0) -->
+        <svg class="hero__arrow hero__arrow--left hero__arrow--back" viewBox="0 0 140 195" fill="none" aria-hidden="true">
           <defs>
-            <linearGradient id="arrowGradL" x1="20" y1="15" x2="100" y2="170" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FFA524" />
-              <stop offset="100%" stop-color="#EE6E0B" />
+            <linearGradient id="arrowBackGradL" x1="90" y1="78" x2="26" y2="12" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D95E08" />
+              <stop offset="100%" stop-color="#FFA524" />
             </linearGradient>
           </defs>
-          <!-- Back loop (tucks behind cloud shoulder) -->
           <path
-            d="M84 54 C62 18, 22 10, 18 38 C14 70, 50 124, 96 156"
-            stroke="url(#arrowGradL)"
-            stroke-width="15"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <!-- Arrowhead -->
-          <path
-            d="M54 156 L104 162 L94 114"
-            stroke="#EE6E0B"
-            stroke-width="15"
+            d="M94 114 C86 52, 48 6, 26 24"
+            stroke="url(#arrowBackGradL)"
+            stroke-width="14"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
         </svg>
 
-        <!-- Right Hand-Drawn Orange Curved Arrow -->
-        <svg class="hero__arrow hero__arrow--right" viewBox="0 0 130 185" fill="none" aria-hidden="true">
+        <!-- Right Arrow BACK Loop (tucks behind cloud shoulder, z-index: 0) -->
+        <svg class="hero__arrow hero__arrow--right hero__arrow--back" viewBox="0 0 140 195" fill="none" aria-hidden="true">
           <defs>
-            <linearGradient id="arrowGradR" x1="110" y1="15" x2="30" y2="170" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FFA524" />
-              <stop offset="100%" stop-color="#EE6E0B" />
+            <linearGradient id="arrowBackGradR" x1="50" y1="78" x2="114" y2="12" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D95E08" />
+              <stop offset="100%" stop-color="#FFA524" />
             </linearGradient>
           </defs>
-          <!-- Back loop -->
           <path
-            d="M46 54 C68 18, 108 10, 112 38 C116 70, 80 124, 34 156"
-            stroke="url(#arrowGradR)"
-            stroke-width="15"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <!-- Arrowhead -->
-          <path
-            d="M76 156 L26 162 L36 114"
-            stroke="#EE6E0B"
-            stroke-width="15"
+            d="M46 114 C54 52, 92 6, 114 24"
+            stroke="url(#arrowBackGradR)"
+            stroke-width="14"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
         </svg>
 
-        <!-- Foreground Fluffy White Cloud Shape -->
+        <!-- Foreground Fluffy White Cloud Shape (z-index: 1 — sits BETWEEN back loop and front arrow) -->
         <svg
           class="hero__cloud-svg"
           viewBox="0 0 1160 390"
@@ -347,10 +377,58 @@
           />
         </svg>
 
+        <!-- Left Arrow FRONT Curve + Arrowhead (sweeps over the front of the cloud, z-index: 3) -->
+        <svg class="hero__arrow hero__arrow--left hero__arrow--front" viewBox="0 0 140 195" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="arrowFrontGradL" x1="22" y1="20" x2="108" y2="176" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFA826" />
+              <stop offset="100%" stop-color="#EE6E0B" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M26 24 C10 42, 26 112, 104 164"
+            stroke="url(#arrowFrontGradL)"
+            stroke-width="15"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M62 162 L112 168 L100 120"
+            stroke="#EE6E0B"
+            stroke-width="15"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <!-- Right Arrow FRONT Curve + Arrowhead (sweeps over the front of the cloud, z-index: 3) -->
+        <svg class="hero__arrow hero__arrow--right hero__arrow--front" viewBox="0 0 140 195" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="arrowFrontGradR" x1="118" y1="20" x2="32" y2="176" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFA826" />
+              <stop offset="100%" stop-color="#EE6E0B" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M114 24 C130 42, 114 112, 36 164"
+            stroke="url(#arrowFrontGradR)"
+            stroke-width="15"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M78 162 L28 168 L40 120"
+            stroke="#EE6E0B"
+            stroke-width="15"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
         <!-- CTA Content Inside Cloud -->
         <div class="hero__cta">
           <h2 id="newsletter-heading" class="hero__cta-heading">
-            Want to know<br />what’s up here ?
+            Want to know what’s up here ?
           </h2>
 
           <form id="newsletter-form" class="newsletter" novalidate>
@@ -379,6 +457,7 @@
     </div>
   </main>
 
+  <script src="wizard-svg.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
