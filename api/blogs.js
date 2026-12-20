@@ -1,5 +1,5 @@
-const { isAuthenticated } = require("../_lib/auth");
-const { getBlogs, saveBlogs } = require("../_lib/store");
+const { isAuthenticated } = require("./_lib/auth");
+const { getBlogs, saveBlogs } = require("./_lib/store");
 
 function slugify(text) {
   return String(text || "")

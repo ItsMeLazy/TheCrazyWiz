@@ -12,9 +12,13 @@ function getStorageMode() {
 
 function readSeedBlogs() {
   try {
-    return JSON.parse(fs.readFileSync(DEFAULT_BLOGS_PATH, "utf8"));
+    return require("../../data/default-blogs.json");
   } catch {
-    return [];
+    try {
+      return JSON.parse(fs.readFileSync(DEFAULT_BLOGS_PATH, "utf8"));
+    } catch {
+      return [];
+    }
   }
 }
 

@@ -1,5 +1,5 @@
-const { isAuthenticated } = require("../_lib/auth");
-const { getSubscribers, saveSubscribers } = require("../_lib/store");
+const { isAuthenticated } = require("./_lib/auth");
+const { getSubscribers, saveSubscribers } = require("./_lib/store");
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
