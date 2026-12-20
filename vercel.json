@@ -1,0 +1,8 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/dev", "destination": "/dev.html" },
+    { "source": "/blogs", "destination": "/blogs.html" },
+    { "source": "/blog", "destination": "/blog.html" }
+  ]
+}

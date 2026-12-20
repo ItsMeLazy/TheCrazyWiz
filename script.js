@@ -1,39 +1,213 @@
 (() => {
-  const navLinks = document.querySelectorAll(".navbar__link");
+  const body = document.body;
+  const navbar = document.getElementById("navbar");
+  const navCreative = document.getElementById("nav-creative");
+  const navDev = document.getElementById("nav-dev");
   const navHome = document.getElementById("nav-home");
-  const form = document.getElementById("newsletter-form");
-  const emailInput = document.getElementById("newsletter-email");
-  const caption = document.getElementById("newsletter-caption");
-  const defaultCaption = caption ? caption.textContent : "";
+  const menuCreative = document.getElementById("menu-creative");
+  const menuDev = document.getElementById("menu-dev");
+  const overlayCreative = document.getElementById("realm-creative");
+  const overlayDev = document.getElementById("realm-dev");
 
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
   // =========================================================================
-  // Navbar active state (Creative / Dev / Home)
+  // Navbar Scroll Contrast State
   // =========================================================================
-  navLinks.forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      navLinks.forEach((item) => item.classList.remove("is-active"));
-      link.classList.add("is-active");
+  const updateNavbarScroll = () => {
+    if (!navbar) return;
+    const scrolled = window.scrollY > window.innerHeight * 0.55;
+    navbar.classList.toggle("is-scrolled", scrolled);
+  };
+  window.addEventListener("scroll", updateNavbarScroll, { passive: true });
+  updateNavbarScroll();
+
+  // =========================================================================
+  // Corner Circle Hover & Full-Page Realm Switching (Creative & Dev)
+  // =========================================================================
+  let activeRealm = null; // null | "creative" | "dev"
+
+  const setRealm = (realm) => {
+    activeRealm = realm;
+    body.classList.remove("is-hover-creative", "is-hover-dev", "realm-creative", "realm-dev");
+    if (navbar) navbar.classList.toggle("is-realm-active", Boolean(realm));
+
+    if (realm === "creative") {
+      body.classList.add("realm-creative");
+    } else if (realm === "dev") {
+      body.classList.add("realm-dev");
+    }
+
+    if (navCreative) navCreative.setAttribute("aria-expanded", String(realm === "creative"));
+    if (navDev) navDev.setAttribute("aria-expanded", String(realm === "dev"));
+    if (menuCreative) menuCreative.setAttribute("aria-hidden", String(realm !== "creative"));
+    if (menuDev) menuDev.setAttribute("aria-hidden", String(realm !== "dev"));
+    if (overlayCreative) overlayCreative.setAttribute("aria-hidden", String(realm !== "creative"));
+    if (overlayDev) overlayDev.setAttribute("aria-hidden", String(realm !== "dev"));
+  };
+
+  if (navCreative) {
+    navCreative.addEventListener("mouseenter", () => {
+      if (!activeRealm) body.classList.add("is-hover-creative");
     });
-  });
+    navCreative.addEventListener("mouseleave", () => {
+      body.classList.remove("is-hover-creative");
+    });
+    navCreative.addEventListener("focus", () => {
+      if (!activeRealm) body.classList.add("is-hover-creative");
+    });
+    navCreative.addEventListener("blur", () => {
+      body.classList.remove("is-hover-creative");
+    });
+    navCreative.addEventListener("click", (event) => {
+      event.preventDefault();
+      setRealm(activeRealm === "creative" ? null : "creative");
+    });
+  }
+
+  if (navDev) {
+    navDev.addEventListener("mouseenter", () => {
+      if (!activeRealm) body.classList.add("is-hover-dev");
+    });
+    navDev.addEventListener("mouseleave", () => {
+      body.classList.remove("is-hover-dev");
+    });
+    navDev.addEventListener("focus", () => {
+      if (!activeRealm) body.classList.add("is-hover-dev");
+    });
+    navDev.addEventListener("blur", () => {
+      body.classList.remove("is-hover-dev");
+    });
+    navDev.addEventListener("click", (event) => {
+      event.preventDefault();
+      setRealm(activeRealm === "dev" ? null : "dev");
+    });
+  }
 
   if (navHome) {
     navHome.addEventListener("click", (event) => {
       event.preventDefault();
-      navLinks.forEach((item) => item.classList.remove("is-active"));
+      setRealm(null);
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
 
+  // Buttons inside Explore Detail cards that open Creative or Dev realms
+  document.querySelectorAll("[data-open-realm]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetRealm = btn.getAttribute("data-open-realm");
+      if (targetRealm === "creative" || targetRealm === "dev") {
+        setRealm(targetRealm);
+      }
+    });
+  });
+
+  // Return-to-Home buttons inside Coming Soon overlays
+  document.querySelectorAll("[data-return-home]").forEach((btn) => {
+    btn.addEventListener("click", () => setRealm(null));
+  });
+
+  // Slide-in Realm Menu links (allow real page links like Blogs to navigate normally)
+  document.querySelectorAll(".realm-menu__link:not(.realm-menu__link--page)").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const label = link.textContent.trim();
+      const overlay = activeRealm === "creative" ? overlayCreative : overlayDev;
+      if (!overlay) return;
+      const eyebrow = overlay.querySelector(".realm-overlay__eyebrow");
+      if (eyebrow) {
+        eyebrow.textContent = `${activeRealm === "creative" ? "Creative" : "Dev"} · ${label}`;
+      }
+    });
+  });
+
+  // Press Escape to return from Creative/Dev overlay
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && activeRealm) {
+      setRealm(null);
+    }
+  });
+
   // =========================================================================
-  // Static client-side newsletter form feedback
+  // Explore Cards -> Expandable Detail Showcase
   // =========================================================================
-  if (form && emailInput && caption) {
-    form.addEventListener("submit", (event) => {
+  const exploreCards = document.querySelectorAll(".explore-card[data-card]");
+  const detailPanel = document.getElementById("explore-detail-panel");
+  const detailClose = document.getElementById("explore-detail-close");
+  const detailPanes = document.querySelectorAll(".detail-pane[data-pane]");
+  let activeCardKey = null;
+
+  const closeDetailPanel = () => {
+    activeCardKey = null;
+    exploreCards.forEach((card) => {
+      card.classList.remove("is-selected");
+      card.setAttribute("aria-selected", "false");
+    });
+    if (detailPanel) {
+      detailPanel.classList.remove("is-open");
+      detailPanel.setAttribute("aria-hidden", "true");
+    }
+  };
+
+  const openDetailCard = (key) => {
+    if (!detailPanel) return;
+
+    if (activeCardKey === key) {
+      closeDetailPanel();
+      return;
+    }
+
+    activeCardKey = key;
+    exploreCards.forEach((card) => {
+      const isMatch = card.getAttribute("data-card") === key;
+      card.classList.toggle("is-selected", isMatch);
+      card.setAttribute("aria-selected", String(isMatch));
+    });
+
+    detailPanes.forEach((pane) => {
+      const isMatch = pane.getAttribute("data-pane") === key;
+      pane.hidden = !isMatch;
+    });
+
+    // Re-trigger confidence ring animation cleanly when opening Me
+    detailPanel.classList.remove("is-open");
+    void detailPanel.offsetWidth;
+    detailPanel.classList.add("is-open");
+    detailPanel.setAttribute("aria-hidden", "false");
+
+    setTimeout(() => {
+      detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 160);
+  };
+
+  exploreCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      const key = card.getAttribute("data-card");
+      if (key) openDetailCard(key);
+    });
+  });
+
+  if (detailClose) {
+    detailClose.addEventListener("click", closeDetailPanel);
+  }
+
+  // =========================================================================
+  // Newsletter Forms (Hero + "Wanna stalk me ?") -> POST /api/newsletter
+  // =========================================================================
+  document.querySelectorAll(".js-newsletter-form").forEach((form) => {
+    const emailInput = form.querySelector('input[type="email"]');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const caption = form.parentElement
+      ? form.parentElement.querySelector(".newsletter__caption")
+      : null;
+    if (!emailInput || !caption) return;
+
+    const defaultCaption = caption.textContent;
+    const source = form.id === "stalk-newsletter-form" ? "stalk" : "hero";
+
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const email = emailInput.value.trim();
       const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -47,9 +221,29 @@
         return;
       }
 
-      caption.textContent = `You're on the list! Welcome aboard, ${email}.`;
-      caption.classList.add("is-success");
-      form.reset();
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const res = await fetch("/api/newsletter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, source }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Could not save registration.");
+        }
+        caption.textContent = data.alreadySubscribed
+          ? `You're already on the list, ${email}!`
+          : `You're on the list! Welcome aboard, ${email}.`;
+        caption.classList.add("is-success");
+        form.reset();
+      } catch (err) {
+        caption.textContent =
+          err && err.message ? err.message : "Something went wrong. Please try again.";
+        caption.classList.add("is-error");
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
 
     emailInput.addEventListener("input", () => {
@@ -58,7 +252,7 @@
         caption.textContent = defaultCaption;
       }
     });
-  }
+  });
 
   if (prefersReducedMotion) return;
 
@@ -77,13 +271,11 @@
     let currentX = 0;
     let currentY = 0;
 
-    // Max travel in SVG viewBox units (1024x1536) so pupils stay naturally inside eye area
     const maxOffsetX = 6.2;
     const maxOffsetY = 4.2;
 
     const handlePointerMove = (event) => {
       const rect = wizardSvg.getBoundingClientRect();
-      // Approximate midpoint between both eyes in screen coordinates
       const eyesCenterX = rect.left + rect.width * (532.5 / 1024);
       const eyesCenterY = rect.top + rect.height * (372 / 1536);
 
@@ -97,7 +289,6 @@
         return;
       }
 
-      // Smoothly ramp gaze to max deflection over ~220px from the eyes
       const strength = Math.min(1, distance / 220);
       targetX = (dx / distance) * maxOffsetX * strength;
       targetY = (dy / distance) * maxOffsetY * strength;
@@ -176,9 +367,6 @@
   let gustDuration = 1200;
   let nextGustTime = performance.now() + 900;
 
-  /**
-   * Spawns a very slightly visible, fast left-to-right wind stroke ribbon.
-   */
   const spawnWindStroke = (intensity, delayMs) => {
     if (!windSvg || document.hidden) return;
 
@@ -242,11 +430,6 @@
     }, delayMs);
   };
 
-  /**
-   * Main wind animation loop: fires non-continuous gusts with varying speeds,
-   * smoothly sweeps the continuous SVG cloth-warp filter left -> right (zero seams),
-   * and updates --wind / --wind-flutter for accessories, clouds, and birds.
-   */
   const tickWind = (now) => {
     if (!document.hidden) {
       if (now >= nextGustTime) {
@@ -255,8 +438,6 @@
         gustDuration = rand(950, 1750);
         gustEndTime = now + gustDuration;
         targetWind = intensity;
-
-        // Natural non-continuous pause between gusts (1.8s - 4.4s)
         nextGustTime = gustEndTime + rand(1800, 4400);
 
         const strokeCount = Math.round(rand(2, 5));
@@ -277,13 +458,10 @@
       rootStyle.setProperty("--wind", currentWind.toFixed(3));
       rootStyle.setProperty("--wind-flutter", flutter.toFixed(3));
 
-      // Drive continuous SVG cloth displacement wave left -> right with zero seams
       if (windDisp && windOffset) {
-        // Keep calm air crystal-crisp (scale 0), ripple smoothly during gusts (up to ~13)
         const warpStrength = Math.max(0, (currentWind - 0.06) * 14.5);
         windDisp.setAttribute("scale", warpStrength.toFixed(2));
 
-        // Sweep turbulence wave left -> right across the gust window
         const waveProgress = Math.min(
           1,
           Math.max(0, (now - gustStartTime) / (gustDuration + 900))

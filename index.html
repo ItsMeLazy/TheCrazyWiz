@@ -10,7 +10,7 @@
   />
   <link rel="icon" type="image/svg+xml" href="assets/lazywiz-logo.svg" />
 
-  <!-- Google Fonts: Medula One, Barlow Condensed, Roboto Condensed, Zen Loop, plus DynaPuff Bold & Smythe for upcoming sections -->
+  <!-- Google Fonts: Medula One, Barlow Condensed, Roboto Condensed, Zen Loop, DynaPuff Bold, Smythe -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -21,13 +21,44 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body id="top">
-  <!-- Top Navigation Bar -->
-  <header class="navbar" role="banner">
-    <nav class="navbar__inner" aria-label="Primary Navigation">
-      <a href="#creative" id="nav-creative" class="navbar__link" data-section="creative">
-        Creative
-      </a>
+  <!-- Corner-Anchored Expanding Portal Circles (Creative = Top-Left Colorful, Dev = Top-Right Orange) -->
+  <div class="portal-circle portal-circle--creative" id="portal-creative" aria-hidden="true"></div>
+  <div class="portal-circle portal-circle--dev" id="portal-dev" aria-hidden="true"></div>
 
+  <!-- Top Navigation Bar (Morphs smoothly when switching into Creative or Dev realms) -->
+  <header class="navbar" id="navbar" role="banner">
+    <nav class="navbar__inner" aria-label="Primary Navigation">
+      <!-- Left Slot: Creative Trigger (warps into logo in Creative mode) + Dev Slide-In Menu -->
+      <div class="navbar__slot navbar__slot--left">
+        <a
+          href="#creative"
+          id="nav-creative"
+          class="navbar__link navbar__link--creative"
+          data-realm="creative"
+          aria-expanded="false"
+        >
+          <span class="navbar__label">Creative</span>
+          <img
+            src="assets/lazywiz-logo.svg"
+            alt="Return to Home Realm"
+            class="navbar__morph-logo"
+            width="40"
+            height="40"
+          />
+        </a>
+
+        <!-- Menu that slides in on the LEFT when Dev is active -->
+        <ul class="realm-menu realm-menu--left" id="menu-dev" aria-label="Dev Realm Menu" aria-hidden="true">
+          <li><a href="#dev-explore" class="realm-menu__link">Explore</a></li>
+          <li><a href="blogs.html?realm=dev" class="realm-menu__link realm-menu__link--page">Blogs</a></li>
+          <li><a href="#dev-fun" class="realm-menu__link">Fun</a></li>
+          <li><a href="#dev-news" class="realm-menu__link">News</a></li>
+          <li><a href="#dev-projects" class="realm-menu__link">Projects</a></li>
+          <li><a href="#dev-commissions" class="realm-menu__link">Commissions</a></li>
+        </ul>
+      </div>
+
+      <!-- Center Slot: Home Brand Logo (fades out when inside Creative or Dev realm) -->
       <a
         href="#top"
         id="nav-home"
@@ -44,418 +75,816 @@
         />
       </a>
 
-      <a href="#dev" id="nav-dev" class="navbar__link" data-section="dev">
-        Dev
-      </a>
+      <!-- Right Slot: Creative Slide-In Menu + Dev Trigger (warps into logo in Dev mode) -->
+      <div class="navbar__slot navbar__slot--right">
+        <!-- Menu that slides in on the RIGHT when Creative is active -->
+        <ul class="realm-menu realm-menu--right" id="menu-creative" aria-label="Creative Realm Menu" aria-hidden="true">
+          <li><a href="#creative-explore" class="realm-menu__link">Explore</a></li>
+          <li><a href="blogs.html?realm=creative" class="realm-menu__link realm-menu__link--page">Blogs</a></li>
+          <li><a href="#creative-fun" class="realm-menu__link">Fun</a></li>
+          <li><a href="#creative-news" class="realm-menu__link">News</a></li>
+          <li><a href="#creative-projects" class="realm-menu__link">Projects</a></li>
+          <li><a href="#creative-commissions" class="realm-menu__link">Commissions</a></li>
+        </ul>
+
+        <a
+          href="#dev"
+          id="nav-dev"
+          class="navbar__link navbar__link--dev"
+          data-realm="dev"
+          aria-expanded="false"
+        >
+          <span class="navbar__label">Dev</span>
+          <img
+            src="assets/lazywiz-logo.svg"
+            alt="Return to Home Realm"
+            class="navbar__morph-logo"
+            width="40"
+            height="40"
+          />
+        </a>
+      </div>
     </nav>
   </header>
 
-  <!-- Hero Section -->
-  <main class="hero" aria-label="Welcome Hero">
-    <!-- Background Atmospheric Vector Layer (Sky, Birds, Floating Clouds, Mountains, Horizon) -->
-    <div class="hero__backdrop" aria-hidden="true">
-      <!-- Stylized White Birds (Upper Right) -->
-      <svg class="hero__birds" viewBox="0 0 180 80" fill="none">
-        <path
-          d="M12 48 C24 28, 40 24, 52 38 C60 28, 72 28, 86 42 C72 37, 61 39, 52 49 C40 37, 26 40, 12 48 Z"
-          fill="#FFFFFF"
-        />
-        <path
-          d="M62 28 C72 14, 86 12, 96 22 C104 16, 114 16, 124 27 C112 22, 102 23, 95 31 C86 22, 74 23, 62 28 Z"
-          fill="#FFFFFF"
-        />
-        <path
-          d="M114 48 C122 36, 134 35, 142 44 C148 39, 156 40, 164 49 C155 45, 148 46, 142 52 C134 45, 124 45, 114 48 Z"
-          fill="#FFFFFF"
-        />
-        <path
-          d="M84 54 C90 48, 97 48, 103 54 C97 52, 91 52, 84 54 Z"
-          fill="#FFFFFF"
-          opacity="0.92"
-        />
+  <!-- ======================================================================
+       Transformed Realm Overlay Views (Creative & Dev — Coming Soon)
+       ====================================================================== -->
+  <section
+    class="realm-overlay realm-overlay--creative"
+    id="realm-creative"
+    aria-label="Creative Realm Coming Soon"
+    aria-hidden="true"
+  >
+    <div class="realm-overlay__clouds" aria-hidden="true">
+      <svg class="realm-cloud realm-cloud--1" viewBox="0 0 260 110" fill="none">
+        <path d="M8 94 C18 82, 32 76, 48 76 C45 64, 54 52, 68 54 C76 55, 82 60, 86 66 C98 46, 132 22, 168 22 C194 22, 206 36, 198 52 C193 62, 186 68, 178 72 C196 66, 218 68, 232 80 C240 87, 246 92, 250 96 C230 100, 188 102, 126 102 C66 102, 26 99, 8 94 Z" fill="rgba(255,255,255,0.88)" />
       </svg>
-
-      <!-- Floating Cloud: Left -->
-      <svg class="cloud cloud--left" viewBox="0 0 260 110" fill="none">
-        <path
-          d="M8 94 C18 82, 32 76, 48 76 C45 64, 54 52, 68 54 C76 55, 82 60, 86 66 C98 46, 132 22, 168 22 C194 22, 206 36, 198 52 C193 62, 186 68, 178 72 C196 66, 218 68, 232 80 C240 87, 246 92, 250 96 C230 100, 188 102, 126 102 C66 102, 26 99, 8 94 Z"
-          fill="#FFFFFF"
-        />
-        <path
-          d="M14 95 C46 92, 90 90, 144 92 C190 93, 224 92, 246 95 C224 100, 182 103, 126 103 C68 103, 30 99, 14 95 Z"
-          fill="#C2F1F5"
-        />
-      </svg>
-
-      <!-- Floating Cloud: Right Upper -->
-      <svg class="cloud cloud--right-top" viewBox="0 0 180 95" fill="none">
-        <path
-          d="M12 76 C22 68, 34 64, 46 66 C34 46, 28 24, 42 18 C54 13, 68 26, 78 42 C82 28, 94 22, 102 30 C108 36, 107 48, 104 54 C116 44, 132 42, 140 52 C146 59, 144 68, 140 72 C154 71, 164 74, 170 79 C144 84, 106 86, 68 85 C38 84, 20 80, 12 76 Z"
-          fill="#FFFFFF"
-        />
-        <path
-          d="M16 76 C48 73, 118 73, 166 78 C142 84, 106 86, 68 85 C40 84, 24 80, 16 76 Z"
-          fill="#C2F1F5"
-        />
-      </svg>
-
-      <!-- Floating Cloud: Right Lower -->
-      <svg class="cloud cloud--right-bottom" viewBox="0 0 210 130" fill="none">
-        <path
-          d="M6 108 C20 96, 40 90, 62 92 C54 76, 56 54, 72 52 C84 50, 94 62, 100 72 C110 42, 140 16, 178 12 C192 10, 204 14, 210 20 L210 116 C176 122, 122 124, 68 122 C36 120, 16 114, 6 108 Z"
-          fill="#FFFFFF"
-        />
-        <path
-          d="M10 109 C56 104, 138 103, 210 106 L210 116 C174 122, 120 124, 68 122 C36 120, 18 114, 10 109 Z"
-          fill="#C2F1F5"
-        />
-      </svg>
-
-      <!-- Distant Horizon, Mountain Silhouettes, Water Shimmer, and Central Teal Mountain -->
-      <svg
-        class="hero__landscape"
-        viewBox="0 0 1440 460"
-        preserveAspectRatio="xMidYMax slice"
-        fill="none"
-      >
-        <defs>
-          <linearGradient id="farMtnGrad" x1="720" y1="150" x2="720" y2="320" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#58C6DA" stop-opacity="0.62" />
-            <stop offset="68%" stop-color="#7CDCE8" stop-opacity="0.48" />
-            <stop offset="100%" stop-color="#A8F0F6" stop-opacity="0.25" />
-          </linearGradient>
-          <linearGradient id="midMtnGrad" x1="720" y1="195" x2="720" y2="335" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#4ABFD4" stop-opacity="0.58" />
-            <stop offset="72%" stop-color="#76DBE7" stop-opacity="0.46" />
-            <stop offset="100%" stop-color="#B0F3F8" stop-opacity="0.28" />
-          </linearGradient>
-          <linearGradient id="mtnMainGrad" x1="720" y1="55" x2="720" y2="410" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#87EFE9" />
-            <stop offset="48%" stop-color="#4ED8D2" />
-            <stop offset="100%" stop-color="#3CC8C4" />
-          </linearGradient>
-          <linearGradient id="mtnShadeGrad" x1="900" y1="85" x2="1120" y2="405" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#58DDD7" />
-            <stop offset="100%" stop-color="#35C1BC" />
-          </linearGradient>
-          <linearGradient id="waterGrad" x1="0" y1="305" x2="0" y2="460" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#8AE8F2" />
-            <stop offset="35%" stop-color="#B6F4F7" />
-            <stop offset="100%" stop-color="#E7FAFD" />
-          </linearGradient>
-        </defs>
-
-        <!-- Far Distant Mountain Range Silhouette -->
-        <path
-          d="M0 268 L52 214 L110 242 L178 184 L246 226 L320 176 L402 222 L494 166 L588 214 L852 214 L946 164 L1038 220 L1116 174 L1192 224 L1268 182 L1338 236 L1394 202 L1440 232 L1440 340 L0 340 Z"
-          fill="url(#farMtnGrad)"
-        />
-
-        <!-- Closer Distant Mountain Ridge Silhouette -->
-        <path
-          d="M0 292 L78 242 L142 268 L224 220 L306 262 L384 228 L462 270 L978 270 L1056 226 L1144 264 L1228 218 L1304 266 L1378 234 L1440 264 L1440 345 L0 345 Z"
-          fill="url(#midMtnGrad)"
-        />
-
-        <!-- Sea Horizon Band -->
-        <rect x="0" y="308" width="1440" height="152" fill="url(#waterGrad)" />
-
-        <!-- Subtle Water Shimmer Lines (Left & Right) -->
-        <g stroke="#E3FDFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85">
-          <line x1="18" y1="326" x2="88" y2="326" />
-          <line x1="56" y1="338" x2="132" y2="338" />
-          <line x1="8" y1="352" x2="62" y2="352" />
-          <line x1="1312" y1="326" x2="1402" y2="326" />
-          <line x1="1348" y1="339" x2="1428" y2="339" />
-          <line x1="1296" y1="353" x2="1364" y2="353" />
-        </g>
-
-        <!-- Central Teal Mountain Peak Behind the Cloud -->
-        <path
-          d="M130 422 L405 178 L508 140 L720 56 L932 140 L1035 178 L1310 422 Z"
-          fill="url(#mtnMainGrad)"
-        />
-        <!-- Mountain Light Facet (Left Ridge) -->
-        <path
-          d="M130 422 L405 178 L508 140 L620 96 L560 206 L466 268 L335 422 Z"
-          fill="#8BF2EC"
-          opacity="0.65"
-        />
-        <!-- Mountain Deep Facet (Right Ridge) -->
-        <path
-          d="M720 56 L932 140 L1035 178 L1310 422 L1095 422 L948 248 L828 196 Z"
-          fill="url(#mtnShadeGrad)"
-          opacity="0.9"
-        />
+      <svg class="realm-cloud realm-cloud--2" viewBox="0 0 180 95" fill="none">
+        <path d="M12 76 C22 68, 34 64, 46 66 C34 46, 28 24, 42 18 C54 13, 68 26, 78 42 C82 28, 94 22, 102 30 C108 36, 107 48, 104 54 C116 44, 132 42, 140 52 C146 59, 144 68, 140 72 C154 71, 164 74, 170 79 C144 84, 106 86, 68 85 C38 84, 20 80, 12 76 Z" fill="rgba(255,255,255,0.82)" />
       </svg>
     </div>
+    <div class="realm-overlay__card">
+      <span class="realm-overlay__eyebrow">Creative Realm</span>
+      <h2 class="realm-overlay__title">Coming Soon</h2>
+      <p class="realm-overlay__desc">
+        Mixing fresh palettes, whimsical animations, and weird little art experiments above the clouds. Stay tuned — the studio doors open soon!
+      </p>
+      <div class="realm-overlay__actions">
+        <a href="blogs.html?realm=creative" class="realm-overlay__primary">
+          Read Creative Blogs &rarr;
+        </a>
+        <button type="button" class="realm-overlay__back" data-return-home>
+          Back to Main Realm
+        </button>
+      </div>
+    </div>
+  </section>
 
-    <!-- Subtle Non-Continuous Wind Gust Strokes Layer (Left -> Right) -->
-    <svg
-      id="hero-wind"
-      class="hero__wind"
-      viewBox="0 0 1440 820"
-      preserveAspectRatio="xMidYMid slice"
-      fill="none"
-      aria-hidden="true"
-    ></svg>
+  <section
+    class="realm-overlay realm-overlay--dev"
+    id="realm-dev"
+    aria-label="Dev Realm Coming Soon"
+    aria-hidden="true"
+  >
+    <div class="realm-overlay__clouds" aria-hidden="true">
+      <svg class="realm-cloud realm-cloud--1" viewBox="0 0 260 110" fill="none">
+        <path d="M8 94 C18 82, 32 76, 48 76 C45 64, 54 52, 68 54 C76 55, 82 60, 86 66 C98 46, 132 22, 168 22 C194 22, 206 36, 198 52 C193 62, 186 68, 178 72 C196 66, 218 68, 232 80 C240 87, 246 92, 250 96 C230 100, 188 102, 126 102 C66 102, 26 99, 8 94 Z" fill="rgba(255,248,236,0.88)" />
+      </svg>
+      <svg class="realm-cloud realm-cloud--2" viewBox="0 0 180 95" fill="none">
+        <path d="M12 76 C22 68, 34 64, 46 66 C34 46, 28 24, 42 18 C54 13, 68 26, 78 42 C82 28, 94 22, 102 30 C108 36, 107 48, 104 54 C116 44, 132 42, 140 52 C146 59, 144 68, 140 72 C154 71, 164 74, 170 79 C144 84, 106 86, 68 85 C38 84, 20 80, 12 76 Z" fill="rgba(255,248,236,0.82)" />
+      </svg>
+    </div>
+    <div class="realm-overlay__card">
+      <span class="realm-overlay__eyebrow">Dev Workshop</span>
+      <h2 class="realm-overlay__title">Coming Soon</h2>
+      <p class="realm-overlay__desc">
+        Brewing playful web experiments, interactive toys, and curious code spells in the workshop. Come back soon to poke around!
+      </p>
+      <div class="realm-overlay__actions">
+        <a href="blogs.html?realm=dev" class="realm-overlay__primary">
+          Read Dev Blogs &rarr;
+        </a>
+        <button type="button" class="realm-overlay__back" data-return-home>
+          Back to Main Realm
+        </button>
+      </div>
+    </div>
+  </section>
 
-    <!-- Main Centered Hero Stage (Full Viewport Responsive) -->
-    <div class="hero__stage">
-      <!-- Golden Sun Behind Wizard -->
-      <div class="hero__sun" aria-hidden="true"></div>
+  <!-- ======================================================================
+       Hero Section
+       ====================================================================== -->
+  <main class="page-main">
+    <section class="hero" aria-label="Welcome Hero">
+      <!-- Background Atmospheric Vector Layer -->
+      <div class="hero__backdrop" aria-hidden="true">
+        <svg class="hero__birds" viewBox="0 0 180 80" fill="none">
+          <path d="M12 48 C24 28, 40 24, 52 38 C60 28, 72 28, 86 42 C72 37, 61 39, 52 49 C40 37, 26 40, 12 48 Z" fill="#FFFFFF" />
+          <path d="M62 28 C72 14, 86 12, 96 22 C104 16, 114 16, 124 27 C112 22, 102 23, 95 31 C86 22, 74 23, 62 28 Z" fill="#FFFFFF" />
+          <path d="M114 48 C122 36, 134 35, 142 44 C148 39, 156 40, 164 49 C155 45, 148 46, 142 52 C134 45, 124 45, 114 48 Z" fill="#FFFFFF" />
+          <path d="M84 54 C90 48, 97 48, 103 54 C97 52, 91 52, 84 54 Z" fill="#FFFFFF" opacity="0.92" />
+        </svg>
 
-      <!-- Centerpiece: Wizard + Contour-Wrapped Headline Anchored Directly to Character -->
-      <div class="hero__centerpiece">
-        <!-- Whimsical Animated Wizard Character (Layered Wizard.svg mounted by wizard-svg.js) -->
-        <div
-          id="wizard-stage"
-          class="hero__wizard-wrap"
-          role="img"
-          aria-label="Whimsical teal-robed wizard with a golden bird and wooden staff, blinking gently in the breeze"
-        >
-          <noscript>
-            <img
-              src="assets/Wizard.svg"
-              alt="Whimsical teal-robed wizard with a golden bird and wooden staff"
-              class="hero__wizard"
-              width="520"
-              height="780"
-            />
-          </noscript>
-        </div>
+        <svg class="cloud cloud--left" viewBox="0 0 260 110" fill="none">
+          <path d="M8 94 C18 82, 32 76, 48 76 C45 64, 54 52, 68 54 C76 55, 82 60, 86 66 C98 46, 132 22, 168 22 C194 22, 206 36, 198 52 C193 62, 186 68, 178 72 C196 66, 218 68, 232 80 C240 87, 246 92, 250 96 C230 100, 188 102, 126 102 C66 102, 26 99, 8 94 Z" fill="#FFFFFF" />
+          <path d="M14 95 C46 92, 90 90, 144 92 C190 93, 224 92, 246 95 C224 100, 182 103, 126 103 C68 103, 30 99, 14 95 Z" fill="#C2F1F5" />
+        </svg>
 
-        <!-- Contour-Wrapped Headline Hugging the Wizard's Silhouette -->
-        <h1 class="hero__title">
-          <span class="hero__title-side hero__title-side--left">
-            <span class="hero__title-line hero__title-line--l1">WELCOME</span>
-            <span class="hero__title-line hero__title-line--l2">TO MY</span>
-            <span class="hero__title-line hero__title-line--l3 hero__title-line--accent">
-              REALM
-              <!-- Delicate Left Art-Nouveau Flourish -->
-              <svg class="flourish flourish--left" viewBox="0 0 120 34" fill="none" aria-hidden="true">
-                <path
-                  d="M6 12 C22 26, 46 28, 66 14 C78 6, 94 8, 102 18 C106 23, 100 28, 94 24 C90 21, 93 16, 98 17"
-                  stroke="currentColor"
-                  stroke-width="1.35"
-                  stroke-linecap="round"
-                />
-                <path
-                  d="M28 22 C18 28, 10 24, 14 18"
-                  stroke="currentColor"
-                  stroke-width="1.2"
-                  stroke-linecap="round"
-                />
-              </svg>
-            </span>
-          </span>
+        <svg class="cloud cloud--right-top" viewBox="0 0 180 95" fill="none">
+          <path d="M12 76 C22 68, 34 64, 46 66 C34 46, 28 24, 42 18 C54 13, 68 26, 78 42 C82 28, 94 22, 102 30 C108 36, 107 48, 104 54 C116 44, 132 42, 140 52 C146 59, 144 68, 140 72 C154 71, 164 74, 170 79 C144 84, 106 86, 68 85 C38 84, 20 80, 12 76 Z" fill="#FFFFFF" />
+          <path d="M16 76 C48 73, 118 73, 166 78 C142 84, 106 86, 68 85 C40 84, 24 80, 16 76 Z" fill="#C2F1F5" />
+        </svg>
 
-          <span class="hero__title-side hero__title-side--right">
-            <span class="hero__title-line hero__title-line--r1">
-              ABOVE
-              <!-- Delicate Right Leaf & Swirl Ornaments -->
-              <svg class="flourish flourish--right" viewBox="0 0 68 140" fill="none" aria-hidden="true">
-                <!-- Top leaves -->
-                <path
-                  d="M8 20 C24 8, 42 10, 50 20 C38 28, 22 28, 8 20 Z"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M6 36 C18 28, 34 32, 40 44 C26 46, 14 44, 6 36 Z"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  stroke-linejoin="round"
-                />
-                <!-- Middle looping swirl -->
-                <path
-                  d="M10 56 C30 52, 42 66, 30 78 C20 86, 8 78, 15 69 C20 63, 28 66, 25 71"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  stroke-linecap="round"
-                />
-                <!-- Lower floating leaf -->
-                <path
-                  d="M8 106 C20 94, 40 96, 46 106 C34 116, 18 116, 8 106 Z"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </span>
-            <span class="hero__title-line hero__title-line--r2">THE</span>
-            <span class="hero__title-line hero__title-line--r3 hero__title-line--accent">
-              CLOUDS
-              <svg class="flourish flourish--right-bottom" viewBox="0 0 110 28" fill="none" aria-hidden="true">
-                <path
-                  d="M10 10 C28 24, 62 24, 86 12 C96 7, 104 12, 98 18"
-                  stroke="currentColor"
-                  stroke-width="1.25"
-                  stroke-linecap="round"
-                />
-              </svg>
-            </span>
-          </span>
-        </h1>
+        <svg class="cloud cloud--right-bottom" viewBox="0 0 210 130" fill="none">
+          <path d="M6 108 C20 96, 40 90, 62 92 C54 76, 56 54, 72 52 C84 50, 94 62, 100 72 C110 42, 140 16, 178 12 C192 10, 204 14, 210 20 L210 116 C176 122, 122 124, 68 122 C36 120, 16 114, 6 108 Z" fill="#FFFFFF" />
+          <path d="M10 109 C56 104, 138 103, 210 106 L210 116 C174 122, 120 124, 68 122 C36 120, 18 114, 10 109 Z" fill="#C2F1F5" />
+        </svg>
+
+        <svg class="hero__landscape" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" fill="none">
+          <defs>
+            <linearGradient id="farMtnGrad" x1="720" y1="150" x2="720" y2="320" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#58C6DA" stop-opacity="0.62" />
+              <stop offset="68%" stop-color="#7CDCE8" stop-opacity="0.48" />
+              <stop offset="100%" stop-color="#A8F0F6" stop-opacity="0.25" />
+            </linearGradient>
+            <linearGradient id="midMtnGrad" x1="720" y1="195" x2="720" y2="335" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4ABFD4" stop-opacity="0.58" />
+              <stop offset="72%" stop-color="#76DBE7" stop-opacity="0.46" />
+              <stop offset="100%" stop-color="#B0F3F8" stop-opacity="0.28" />
+            </linearGradient>
+            <linearGradient id="mtnMainGrad" x1="720" y1="55" x2="720" y2="410" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#87EFE9" />
+              <stop offset="48%" stop-color="#4ED8D2" />
+              <stop offset="100%" stop-color="#3CC8C4" />
+            </linearGradient>
+            <linearGradient id="mtnShadeGrad" x1="900" y1="85" x2="1120" y2="405" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#58DDD7" />
+              <stop offset="100%" stop-color="#35C1BC" />
+            </linearGradient>
+            <linearGradient id="waterGrad" x1="0" y1="305" x2="0" y2="460" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8AE8F2" />
+              <stop offset="35%" stop-color="#B6F4F7" />
+              <stop offset="100%" stop-color="#E7FAFD" />
+            </linearGradient>
+          </defs>
+          <path d="M0 268 L52 214 L110 242 L178 184 L246 226 L320 176 L402 222 L494 166 L588 214 L852 214 L946 164 L1038 220 L1116 174 L1192 224 L1268 182 L1338 236 L1394 202 L1440 232 L1440 340 L0 340 Z" fill="url(#farMtnGrad)" />
+          <path d="M0 292 L78 242 L142 268 L224 220 L306 262 L384 228 L462 270 L978 270 L1056 226 L1144 264 L1228 218 L1304 266 L1378 234 L1440 264 L1440 345 L0 345 Z" fill="url(#midMtnGrad)" />
+          <rect x="0" y="308" width="1440" height="152" fill="url(#waterGrad)" />
+          <g stroke="#E3FDFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85">
+            <line x1="18" y1="326" x2="88" y2="326" />
+            <line x1="56" y1="338" x2="132" y2="338" />
+            <line x1="8" y1="352" x2="62" y2="352" />
+            <line x1="1312" y1="326" x2="1402" y2="326" />
+            <line x1="1348" y1="339" x2="1428" y2="339" />
+            <line x1="1296" y1="353" x2="1364" y2="353" />
+          </g>
+          <path d="M130 422 L405 178 L508 140 L720 56 L932 140 L1035 178 L1310 422 Z" fill="url(#mtnMainGrad)" />
+          <path d="M130 422 L405 178 L508 140 L620 96 L560 206 L466 268 L335 422 Z" fill="#8BF2EC" opacity="0.65" />
+          <path d="M720 56 L932 140 L1035 178 L1310 422 L1095 422 L948 248 L828 196 Z" fill="url(#mtnShadeGrad)" opacity="0.9" />
+        </svg>
       </div>
 
-      <!-- Larger Responsive Foreground Fluffy Cloud + Two-Layer Curved Orange Arrows + Newsletter CTA -->
-      <section class="hero__cloud-card" aria-labelledby="newsletter-heading">
-        <!-- Left Arrow BACK Loop (tucks behind cloud shoulder, z-index: 0) -->
-        <svg class="hero__arrow hero__arrow--left hero__arrow--back" viewBox="0 0 140 195" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="arrowBackGradL" x1="90" y1="78" x2="26" y2="12" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#D95E08" />
-              <stop offset="100%" stop-color="#FFA524" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M94 114 C86 52, 48 6, 26 24"
-            stroke="url(#arrowBackGradL)"
-            stroke-width="14"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+      <!-- Subtle Non-Continuous Wind Gust Strokes Layer -->
+      <svg id="hero-wind" class="hero__wind" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"></svg>
 
-        <!-- Right Arrow BACK Loop (tucks behind cloud shoulder, z-index: 0) -->
-        <svg class="hero__arrow hero__arrow--right hero__arrow--back" viewBox="0 0 140 195" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="arrowBackGradR" x1="50" y1="78" x2="114" y2="12" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#D95E08" />
-              <stop offset="100%" stop-color="#FFA524" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M46 114 C54 52, 92 6, 114 24"
-            stroke="url(#arrowBackGradR)"
-            stroke-width="14"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+      <!-- Main Centered Hero Stage -->
+      <div class="hero__stage">
+        <div class="hero__sun" aria-hidden="true"></div>
 
-        <!-- Foreground Fluffy White Cloud Shape (z-index: 1 — sits BETWEEN back loop and front arrow) -->
-        <svg
-          class="hero__cloud-svg"
-          viewBox="0 0 1160 390"
-          preserveAspectRatio="none"
-          fill="none"
-          aria-hidden="true"
-        >
-          <!-- Main Fluffy Cloud Body -->
-          <path
-            d="M12 356
-               C26 320, 62 296, 104 294
-               C116 244, 162 206, 218 208
-               C210 150, 250 100, 310 98
-               C352 96, 386 118, 404 148
-               C428 112, 474 92, 520 104
-               C548 112, 568 128, 582 146
-               C606 90, 666 54, 732 62
-               C796 70, 842 122, 844 184
-               C892 178, 940 206, 954 252
-               C998 248, 1042 272, 1062 308
-               C1104 312, 1138 332, 1152 358
-               C1130 374, 1068 380, 972 380
-               L188 380
-               C92 380, 32 374, 12 356 Z"
-            fill="#FFFFFF"
-          />
-          <!-- Soft Mint-Cyan Cloud Base Contour -->
-          <path
-            d="M16 356
-               C78 346, 146 348, 224 358
-               C312 368, 412 352, 520 356
-               C630 360, 742 368, 848 352
-               C936 338, 1042 346, 1148 358
-               C1124 374, 1064 382, 972 382
-               L188 382
-               C94 382, 34 374, 16 356 Z"
-            fill="#CDF4F2"
-          />
-        </svg>
+        <div class="hero__centerpiece">
+          <div
+            id="wizard-stage"
+            class="hero__wizard-wrap"
+            role="img"
+            aria-label="Whimsical teal-robed wizard with a golden bird and wooden staff, blinking gently and following your cursor"
+          >
+            <noscript>
+              <img src="assets/Wizard.svg" alt="Whimsical teal-robed wizard" class="hero__wizard" width="520" height="780" />
+            </noscript>
+          </div>
 
-        <!-- Left Arrow FRONT Curve + Arrowhead (sweeps over the front of the cloud, z-index: 3) -->
-        <svg class="hero__arrow hero__arrow--left hero__arrow--front" viewBox="0 0 140 195" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="arrowFrontGradL" x1="22" y1="20" x2="108" y2="176" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FFA826" />
-              <stop offset="100%" stop-color="#EE6E0B" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M26 24 C10 42, 26 112, 104 164"
-            stroke="url(#arrowFrontGradL)"
-            stroke-width="15"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M62 162 L112 168 L100 120"
-            stroke="#EE6E0B"
-            stroke-width="15"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+          <h1 class="hero__title">
+            <span class="hero__title-side hero__title-side--left">
+              <span class="hero__title-line hero__title-line--l1">WELCOME</span>
+              <span class="hero__title-line hero__title-line--l2">TO MY</span>
+              <span class="hero__title-line hero__title-line--l3 hero__title-line--accent">
+                REALM
+                <svg class="flourish flourish--left" viewBox="0 0 120 34" fill="none" aria-hidden="true">
+                  <path d="M6 12 C22 26, 46 28, 66 14 C78 6, 94 8, 102 18 C106 23, 100 28, 94 24 C90 21, 93 16, 98 17" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                  <path d="M28 22 C18 28, 10 24, 14 18" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                </svg>
+              </span>
+            </span>
 
-        <!-- Right Arrow FRONT Curve + Arrowhead (sweeps over the front of the cloud, z-index: 3) -->
-        <svg class="hero__arrow hero__arrow--right hero__arrow--front" viewBox="0 0 140 195" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="arrowFrontGradR" x1="118" y1="20" x2="32" y2="176" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FFA826" />
-              <stop offset="100%" stop-color="#EE6E0B" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M114 24 C130 42, 114 112, 36 164"
-            stroke="url(#arrowFrontGradR)"
-            stroke-width="15"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M78 162 L28 168 L40 120"
-            stroke="#EE6E0B"
-            stroke-width="15"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+            <span class="hero__title-side hero__title-side--right">
+              <span class="hero__title-line hero__title-line--r1">
+                ABOVE
+                <svg class="flourish flourish--right" viewBox="0 0 68 140" fill="none" aria-hidden="true">
+                  <path d="M8 20 C24 8, 42 10, 50 20 C38 28, 22 28, 8 20 Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                  <path d="M6 36 C18 28, 34 32, 40 44 C26 46, 14 44, 6 36 Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                  <path d="M10 56 C30 52, 42 66, 30 78 C20 86, 8 78, 15 69 C20 63, 28 66, 25 71" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                  <path d="M8 106 C20 94, 40 96, 46 106 C34 116, 18 116, 8 106 Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="hero__title-line hero__title-line--r2">THE</span>
+              <span class="hero__title-line hero__title-line--r3 hero__title-line--accent">
+                CLOUDS
+                <svg class="flourish flourish--right-bottom" viewBox="0 0 110 28" fill="none" aria-hidden="true">
+                  <path d="M10 10 C28 24, 62 24, 86 12 C96 7, 104 12, 98 18" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+                </svg>
+              </span>
+            </span>
+          </h1>
+        </div>
 
-        <!-- CTA Content Inside Cloud -->
-        <div class="hero__cta">
-          <h2 id="newsletter-heading" class="hero__cta-heading">
-            Want to know what’s up here ?
-          </h2>
+        <!-- Foreground Fluffy Cloud + Two-Layer Curved Orange Arrows + Newsletter CTA -->
+        <section class="hero__cloud-card" aria-labelledby="newsletter-heading">
+          <svg class="hero__arrow hero__arrow--left hero__arrow--back" viewBox="0 0 140 195" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="arrowBackGradL" x1="90" y1="78" x2="26" y2="12" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#D95E08" />
+                <stop offset="100%" stop-color="#FFA524" />
+              </linearGradient>
+            </defs>
+            <path d="M94 114 C86 52, 48 6, 26 24" stroke="url(#arrowBackGradL)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
 
-          <form id="newsletter-form" class="newsletter" novalidate>
-            <label for="newsletter-email" class="sr-only">
-              Email address for weekly newsletter
-            </label>
-            <input
-              id="newsletter-email"
-              name="email"
-              type="email"
-              class="newsletter__input"
-              placeholder="Sign up for my weekly newsletter"
-              autocomplete="email"
-              required
-            />
-            <button id="newsletter-submit" type="submit" class="newsletter__button">
-              Submit
-            </button>
-          </form>
+          <svg class="hero__arrow hero__arrow--right hero__arrow--back" viewBox="0 0 140 195" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="arrowBackGradR" x1="50" y1="78" x2="114" y2="12" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#D95E08" />
+                <stop offset="100%" stop-color="#FFA524" />
+              </linearGradient>
+            </defs>
+            <path d="M46 114 C54 52, 92 6, 114 24" stroke="url(#arrowBackGradR)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
 
-          <p id="newsletter-caption" class="newsletter__caption" role="status" aria-live="polite">
-            Get weekly notes on new builds, experiments, and ideas from my realm.
+          <svg class="hero__cloud-svg" viewBox="0 0 1160 390" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path d="M12 356 C26 320, 62 296, 104 294 C116 244, 162 206, 218 208 C210 150, 250 100, 310 98 C352 96, 386 118, 404 148 C428 112, 474 92, 520 104 C548 112, 568 128, 582 146 C606 90, 666 54, 732 62 C796 70, 842 122, 844 184 C892 178, 940 206, 954 252 C998 248, 1042 272, 1062 308 C1104 312, 1138 332, 1152 358 C1130 374, 1068 380, 972 380 L188 380 C92 380, 32 374, 12 356 Z" fill="#FFFFFF" />
+            <path d="M16 356 C78 346, 146 348, 224 358 C312 368, 412 352, 520 356 C630 360, 742 368, 848 352 C936 338, 1042 346, 1148 358 C1124 374, 1064 382, 972 382 L188 382 C94 382, 34 374, 16 356 Z" fill="#CDF4F2" />
+          </svg>
+
+          <svg class="hero__arrow hero__arrow--left hero__arrow--front" viewBox="0 0 140 195" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="arrowFrontGradL" x1="22" y1="20" x2="108" y2="176" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFA826" />
+                <stop offset="100%" stop-color="#EE6E0B" />
+              </linearGradient>
+            </defs>
+            <path d="M26 24 C10 42, 26 112, 104 164" stroke="url(#arrowFrontGradL)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M62 162 L112 168 L100 120" stroke="#EE6E0B" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+
+          <svg class="hero__arrow hero__arrow--right hero__arrow--front" viewBox="0 0 140 195" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="arrowFrontGradR" x1="118" y1="20" x2="32" y2="176" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFA826" />
+                <stop offset="100%" stop-color="#EE6E0B" />
+              </linearGradient>
+            </defs>
+            <path d="M114 24 C130 42, 114 112, 36 164" stroke="url(#arrowFrontGradR)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M78 162 L28 168 L40 120" stroke="#EE6E0B" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+
+          <div class="hero__cta">
+            <h2 id="newsletter-heading" class="hero__cta-heading">
+              Want to know what’s up here ?
+            </h2>
+
+            <form id="newsletter-form" class="newsletter js-newsletter-form" novalidate>
+              <label for="newsletter-email" class="sr-only">Email address for weekly newsletter</label>
+              <input
+                id="newsletter-email"
+                name="email"
+                type="email"
+                class="newsletter__input"
+                placeholder="Sign up for my weekly newsletter"
+                autocomplete="email"
+                required
+              />
+              <button id="newsletter-submit" type="submit" class="newsletter__button">
+                Submit
+              </button>
+            </form>
+
+            <p id="newsletter-caption" class="newsletter__caption" role="status" aria-live="polite">
+              Get weekly notes on new builds, experiments, and ideas from my realm.
+            </p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         1. Introduction Section
+         ==================================================================== -->
+    <section class="intro-section" id="intro" aria-labelledby="intro-heading">
+      <div class="section-container intro-section__inner">
+        <span class="section-pill">A Little Floating Corner of the Internet</span>
+        <h2 id="intro-heading" class="section-heading">
+          Pull up a cloud &amp; stay awhile
+        </h2>
+        <p class="intro-section__lead">
+          Hey there, wanderer! I’m <strong>TheCrazyWiz</strong> — a curious dreamer who spends way too much time bouncing between sketching whimsical worlds, tinkering with playful code, and chasing whatever shiny new skill catches my eye next. This floating realm is where all my experiments, doodles, and half-baked magic spells come to live.
+        </p>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         2. Explore Section (Reference-Inspired Storybook Cards + Expandable Detail)
+         ==================================================================== -->
+    <section class="explore-section" id="explore" aria-labelledby="explore-heading">
+      <div class="section-container">
+        <div class="explore-section__header">
+          <h2 id="explore-heading" class="section-heading">Explore the Realm</h2>
+          <p class="explore-section__sub">
+            Click any card below to peek inside and see what I’m up to.
           </p>
         </div>
-      </section>
-    </div>
+
+        <!-- 4 Storybook Cards (Me, Creative, Dev, Socials) -->
+        <div class="explore-grid" role="tablist" aria-label="Explore Realm Categories">
+          <!-- Card 1: ME (Wide Storybook Silhouette Card with Wobbly DynaPuff Bold Lettering) -->
+          <button
+            type="button"
+            class="explore-card explore-card--me"
+            data-card="me"
+            role="tab"
+            aria-selected="false"
+            aria-controls="explore-detail-panel"
+          >
+            <div class="explore-card__art explore-card__art--me" aria-hidden="true">
+              <svg viewBox="0 0 360 155" fill="none">
+                <!-- Storybook woodland/cloud branches & notes -->
+                <path d="M12 140 C16 80, 14 38, 42 18 C58 8, 86 12, 100 22" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" />
+                <ellipse cx="44" cy="26" rx="10" ry="5" transform="rotate(-24 44 26)" fill="#FFFFFF" />
+                <ellipse cx="68" cy="18" rx="9" ry="4.5" transform="rotate(-12 68 18)" fill="#FFFFFF" />
+                <ellipse cx="92" cy="24" rx="8" ry="4" transform="rotate(14 92 24)" fill="#FFFFFF" />
+                <path d="M348 140 C344 82, 346 42, 316 20 C300 10, 276 14, 260 26" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" />
+                <ellipse cx="312" cy="28" rx="10" ry="5" transform="rotate(24 312 28)" fill="#FFFFFF" />
+                <ellipse cx="288" cy="20" rx="9" ry="4.5" transform="rotate(10 288 20)" fill="#FFFFFF" />
+                <!-- Twinkling stars & musical notes -->
+                <circle cx="148" cy="36" r="4" fill="#FFFFFF" />
+                <path d="M152 36 V14 L166 10 V30" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="162" cy="30" r="4" fill="#FFFFFF" />
+                <path d="M206 24 L209 32 L217 35 L209 38 L206 46 L203 38 L195 35 L203 32 Z" fill="#FFFFFF" />
+                <!-- Little companion silhouettes marching with the wizard -->
+                <path d="M68 138 C68 118, 84 108, 96 116 C106 122, 108 134, 108 138 Z" fill="#FFFFFF" />
+                <circle cx="88" cy="106" r="11" fill="#FFFFFF" />
+                <circle cx="80" cy="96" r="4" fill="#FFFFFF" />
+                <circle cx="96" cy="96" r="4" fill="#FFFFFF" />
+                <!-- Little bunny -->
+                <ellipse cx="144" cy="126" rx="12" ry="11" fill="#FFFFFF" />
+                <circle cx="152" cy="112" r="8" fill="#FFFFFF" />
+                <ellipse cx="149" cy="99" rx="3" ry="9" transform="rotate(-10 149 99)" fill="#FFFFFF" />
+                <ellipse cx="156" cy="100" rx="3" ry="9" transform="rotate(14 156 100)" fill="#FFFFFF" />
+                <!-- Little wizard marching right with staff -->
+                <path d="M220 138 L236 86 L264 86 L278 138 Z" fill="#FFFFFF" />
+                <circle cx="250" cy="74" r="12" fill="#FFFFFF" />
+                <path d="M224 66 L278 66 L252 40 Z" fill="#FFFFFF" />
+                <path d="M284 138 L292 64 C293 56, 304 56, 302 65" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                <!-- Ground line -->
+                <line x1="8" y1="142" x2="352" y2="142" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+              </svg>
+            </div>
+            <span class="explore-card__wobbly-title">Me</span>
+            <span class="explore-card__hint">Tap to open</span>
+          </button>
+
+          <!-- Card 2: CREATIVE (Tall Soft Colorful Gradient Card) -->
+          <button
+            type="button"
+            class="explore-card explore-card--creative"
+            data-card="creative"
+            role="tab"
+            aria-selected="false"
+            aria-controls="explore-detail-panel"
+          >
+            <span class="explore-card__tall-title">CREATIVE</span>
+            <span class="explore-card__tall-sub">Art, motion &amp; color</span>
+            <div class="explore-card__art explore-card__art--tall" aria-hidden="true">
+              <svg viewBox="0 0 180 185" fill="none">
+                <!-- Soft floating palette & magic brush -->
+                <circle cx="94" cy="116" r="52" fill="rgba(255,255,255,0.28)" />
+                <path d="M46 122 C44 88, 74 66, 106 70 C134 74, 148 96, 140 120 C134 136, 118 132, 114 142 C110 152, 92 158, 74 150 C54 142, 48 134, 46 122 Z" fill="#FFFDF9" />
+                <circle cx="76" cy="96" r="9" fill="#FF7AB6" />
+                <circle cx="104" cy="88" r="9" fill="#FBBF24" />
+                <circle cx="124" cy="106" r="8" fill="#38BDF8" />
+                <circle cx="74" cy="124" r="8" fill="#A855F7" />
+                <circle cx="100" cy="126" r="7" fill="#F8E2F4" />
+                <!-- Floating sparkles -->
+                <path d="M44 42 L48 54 L60 58 L48 62 L44 74 L40 62 L28 58 L40 54 Z" fill="#FFFFFF" />
+                <path d="M138 30 L141 38 L149 41 L141 44 L138 52 L135 44 L127 41 L135 38 Z" fill="#FFF7D6" />
+              </svg>
+            </div>
+          </button>
+
+          <!-- Card 3: DEV (Tall Warm Orange Card) -->
+          <button
+            type="button"
+            class="explore-card explore-card--dev"
+            data-card="dev"
+            role="tab"
+            aria-selected="false"
+            aria-controls="explore-detail-panel"
+          >
+            <span class="explore-card__tall-title">DEV</span>
+            <span class="explore-card__tall-sub">Builds &amp; code spells</span>
+            <div class="explore-card__art explore-card__art--tall" aria-hidden="true">
+              <svg viewBox="0 0 180 185" fill="none">
+                <circle cx="90" cy="114" r="54" fill="rgba(255,244,214,0.22)" />
+                <!-- Whimsical floating terminal / spellbook window -->
+                <rect x="34" y="74" width="112" height="82" rx="14" fill="#FFF8EE" />
+                <path d="M34 88 C34 80, 40 74, 48 74 H132 C140 74, 146 80, 146 88 V96 H34 Z" fill="#D95E08" />
+                <circle cx="50" cy="85" r="3.5" fill="#FDE68A" />
+                <circle cx="62" cy="85" r="3.5" fill="#FDBA74" />
+                <circle cx="74" cy="85" r="3.5" fill="#FFFFFF" />
+                <!-- Code brackets -->
+                <path d="M72 114 L56 126 L72 138" stroke="#EB7F25" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M108 114 L124 126 L108 138" stroke="#EB7F25" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M95 110 L85 142" stroke="#175C74" stroke-width="5" stroke-linecap="round" />
+                <!-- Magic sparks -->
+                <path d="M136 32 L139 42 L149 45 L139 48 L136 58 L133 48 L123 45 L133 42 Z" fill="#FFF7D6" />
+              </svg>
+            </div>
+          </button>
+
+          <!-- Card 4: SOCIALS (Tall Bright Sky-Blue Card) -->
+          <button
+            type="button"
+            class="explore-card explore-card--socials"
+            data-card="socials"
+            role="tab"
+            aria-selected="false"
+            aria-controls="explore-detail-panel"
+          >
+            <span class="explore-card__tall-title">SOCIALS</span>
+            <span class="explore-card__tall-sub">Say hi up here</span>
+            <div class="explore-card__art explore-card__art--tall" aria-hidden="true">
+              <svg viewBox="0 0 180 185" fill="none">
+                <!-- Fluffy mini clouds -->
+                <path d="M24 148 C34 134, 54 132, 68 140 C78 122, 108 120, 120 138 C134 134, 152 140, 158 154 C132 162, 52 162, 24 148 Z" fill="rgba(255,255,255,0.9)" />
+                <!-- Paper airplane soaring with dotted trail -->
+                <path d="M28 118 C48 114, 62 98, 72 86" stroke="rgba(255,255,255,0.75)" stroke-width="3" stroke-dasharray="5 7" stroke-linecap="round" />
+                <path d="M62 74 L144 46 L112 118 L94 94 L62 74 Z" fill="#FFFFFF" />
+                <path d="M144 46 L94 94 L98 114 L112 100" fill="#BAE6FD" />
+                <circle cx="48" cy="54" r="5" fill="#FFF7D6" />
+                <circle cx="144" cy="112" r="4" fill="#FFFFFF" />
+              </svg>
+            </div>
+          </button>
+        </div>
+
+        <!-- ================================================================
+             Expandable Detail Showcase Panel (Opens smoothly below the cards)
+             ================================================================ -->
+        <div
+          class="explore-detail-shell"
+          id="explore-detail-panel"
+          aria-live="polite"
+          aria-hidden="true"
+        >
+          <div class="explore-detail-shell__inner">
+            <div class="explore-detail" id="explore-detail-card">
+              <button
+                type="button"
+                class="explore-detail__close"
+                id="explore-detail-close"
+                aria-label="Close detail panel"
+              >
+                &times;
+              </button>
+
+              <!-- Panel: ME -->
+              <article class="detail-pane detail-pane--me" data-pane="me" hidden>
+                <div class="detail-pane__copy">
+                  <h3 class="detail-pane__heading detail-pane__heading--me">About Me</h3>
+                  <p class="detail-pane__text">
+                    I’m the kind of person who gets unreasonably excited about tiny details — a goofy micro-animation, a weird color combination, or a random midnight idea that turns into a weekend rabbit hole. I love learning new crafts from scratch just for the pure thrill of seeing something go from "wait, how does this even work?" to "oh hey, it’s alive!". When I’m not sketching or tinkering behind a screen, I’m probably daydreaming with music blasting, collecting inspiration like shiny pebbles, and plotting my next creative detour.
+                  </p>
+
+                  <!-- 3 Confidence Circles (Orange = Dev, Soft Gradient = Creative, Sky Blue = Me) -->
+                  <div class="confidence-row" aria-label="Confidence levels">
+                    <div class="confidence-ring" data-percent="88">
+                      <svg viewBox="0 0 110 110" class="confidence-ring__svg">
+                        <circle class="confidence-ring__track" cx="55" cy="55" r="46" />
+                        <circle
+                          class="confidence-ring__progress confidence-ring__progress--dev"
+                          cx="55"
+                          cy="55"
+                          r="46"
+                          style="--pct: 88"
+                        />
+                      </svg>
+                      <div class="confidence-ring__label">
+                        <span class="confidence-ring__value">88%</span>
+                        <span class="confidence-ring__name">Dev</span>
+                      </div>
+                    </div>
+
+                    <div class="confidence-ring" data-percent="82">
+                      <svg viewBox="0 0 110 110" class="confidence-ring__svg">
+                        <defs>
+                          <linearGradient id="creativeRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#F472B6" />
+                            <stop offset="45%" stop-color="#A855F7" />
+                            <stop offset="78%" stop-color="#38BDF8" />
+                            <stop offset="100%" stop-color="#FB923C" />
+                          </linearGradient>
+                        </defs>
+                        <circle class="confidence-ring__track" cx="55" cy="55" r="46" />
+                        <circle
+                          class="confidence-ring__progress confidence-ring__progress--creative"
+                          cx="55"
+                          cy="55"
+                          r="46"
+                          style="--pct: 82"
+                        />
+                      </svg>
+                      <div class="confidence-ring__label">
+                        <span class="confidence-ring__value">82%</span>
+                        <span class="confidence-ring__name">Creative</span>
+                      </div>
+                    </div>
+
+                    <div class="confidence-ring" data-percent="95">
+                      <svg viewBox="0 0 110 110" class="confidence-ring__svg">
+                        <circle class="confidence-ring__track" cx="55" cy="55" r="46" />
+                        <circle
+                          class="confidence-ring__progress confidence-ring__progress--me"
+                          cx="55"
+                          cy="55"
+                          r="46"
+                          style="--pct: 95"
+                        />
+                      </svg>
+                      <div class="confidence-ring__label">
+                        <span class="confidence-ring__value">95%</span>
+                        <span class="confidence-ring__name">Me</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Animated Illustration (Me) -->
+                <div class="detail-pane__visual" aria-hidden="true">
+                  <svg class="detail-art detail-art--me" viewBox="0 0 320 260" fill="none">
+                    <circle cx="160" cy="130" r="98" fill="#E0F7FE" />
+                    <g class="anim-float-slow">
+                      <path d="M62 186 C76 164, 108 160, 126 172 C142 146, 186 144, 204 168 C224 162, 248 170, 258 188 C226 198, 94 198, 62 186 Z" fill="#FFFFFF" />
+                      <!-- Cozy floating wizard hat & steaming mug -->
+                      <path d="M116 144 L204 144 L176 92 L152 108 L138 78 Z" fill="#5D3766" />
+                      <path d="M102 144 C132 134, 188 134, 218 144 C188 154, 132 154, 102 144 Z" fill="#46254E" />
+                      <path d="M132 132 C148 126, 172 126, 188 132 L184 120 C168 114, 152 114, 136 120 Z" fill="#EB7F25" />
+                    </g>
+                    <!-- Orbiting stars & crescent -->
+                    <g class="anim-orbit-gentle">
+                      <path d="M84 72 L88 84 L100 88 L88 92 L84 104 L80 92 L68 88 L80 84 Z" fill="#FCC15B" />
+                      <circle cx="242" cy="84" r="8" fill="#38BDF8" />
+                      <circle cx="228" cy="128" r="5" fill="#F472B6" />
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Panel: CREATIVE -->
+              <article class="detail-pane detail-pane--creative" data-pane="creative" hidden>
+                <div class="detail-pane__copy">
+                  <h3 class="detail-pane__heading detail-pane__heading--creative">Creative Playground</h3>
+                  <p class="detail-pane__text">
+                    There’s something magical about watching a blank canvas slowly turn into a world with its own mood, colors, and rhythm. I love experimenting with illustration, playful motion, and storybook aesthetics — half the fun is stumbling into happy accidents and learning a brand-new trick along the way.
+                  </p>
+                  <button
+                    type="button"
+                    class="detail-pane__btn detail-pane__btn--creative"
+                    data-open-realm="creative"
+                  >
+                    Enter Creative Realm &rarr;
+                  </button>
+                </div>
+
+                <!-- Animated Illustration (Creative) -->
+                <div class="detail-pane__visual" aria-hidden="true">
+                  <svg class="detail-art detail-art--creative" viewBox="0 0 320 260" fill="none">
+                    <defs>
+                      <linearGradient id="artCreativeBlob" x1="40" y1="30" x2="280" y2="230" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FCE7F3" />
+                        <stop offset="50%" stop-color="#EDE9FE" />
+                        <stop offset="100%" stop-color="#E0F2FE" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="160" cy="130" r="102" fill="url(#artCreativeBlob)" />
+                    <g class="anim-float-slow">
+                      <!-- Floating swatches -->
+                      <rect x="74" y="84" width="66" height="84" rx="14" transform="rotate(-12 74 84)" fill="#F472B6" />
+                      <rect x="118" y="72" width="66" height="84" rx="14" transform="rotate(4 118 72)" fill="#A855F7" />
+                      <rect x="164" y="88" width="66" height="84" rx="14" transform="rotate(16 164 88)" fill="#38BDF8" />
+                      <!-- Paintbrush sweeping across -->
+                      <path d="M78 194 L214 78" stroke="#46254E" stroke-width="11" stroke-linecap="round" />
+                      <path d="M210 82 C226 62, 248 64, 244 82 C240 94, 224 94, 210 82 Z" fill="#FB923C" />
+                    </g>
+                    <g class="anim-twinkle">
+                      <path d="M88 54 L92 64 L102 68 L92 72 L88 82 L84 72 L74 68 L84 64 Z" fill="#FB923C" />
+                      <path d="M244 148 L247 156 L255 159 L247 162 L244 170 L241 162 L233 159 L241 156 Z" fill="#A855F7" />
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Panel: DEV -->
+              <article class="detail-pane detail-pane--dev" data-pane="dev" hidden>
+                <div class="detail-pane__copy">
+                  <h3 class="detail-pane__heading detail-pane__heading--dev">Dev Workshop</h3>
+                  <p class="detail-pane__text">
+                    Building things on the web feels like modern-day wizardry — you type a few strange lines and suddenly clouds float, eyes follow you around, and ideas become interactive toys. I’m here for the curiosity and the joy of figuring things out one playful experiment at a time.
+                  </p>
+                  <button
+                    type="button"
+                    class="detail-pane__btn detail-pane__btn--dev"
+                    data-open-realm="dev"
+                  >
+                    Enter Dev Workshop &rarr;
+                  </button>
+                </div>
+
+                <!-- Animated Illustration (Dev) -->
+                <div class="detail-pane__visual" aria-hidden="true">
+                  <svg class="detail-art detail-art--dev" viewBox="0 0 320 260" fill="none">
+                    <circle cx="160" cy="130" r="102" fill="#FFF3E0" />
+                    <g class="anim-float-slow">
+                      <rect x="68" y="68" width="184" height="122" rx="18" fill="#FFFFFF" stroke="#F28C2B" stroke-width="4" />
+                      <path d="M68 86 C68 76, 76 68, 86 68 H234 C244 68, 252 76, 252 86 V96 H68 Z" fill="#EB7F25" />
+                      <circle cx="90" cy="82" r="4.5" fill="#FFF3E0" />
+                      <circle cx="106" cy="82" r="4.5" fill="#FDE68A" />
+                      <circle cx="122" cy="82" r="4.5" fill="#FFFFFF" />
+                      <path d="M132 124 L108 142 L132 160" stroke="#EB7F25" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M188 124 L212 142 L188 160" stroke="#EB7F25" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M168 118 L152 166" stroke="#175C74" stroke-width="6.5" stroke-linecap="round" />
+                    </g>
+                    <g class="anim-twinkle">
+                      <path d="M254 52 L258 64 L270 68 L258 72 L254 84 L250 72 L238 68 L250 64 Z" fill="#F59E0B" />
+                      <circle cx="64" cy="196" r="7" fill="#FB923C" />
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Panel: SOCIALS -->
+              <article class="detail-pane detail-pane--socials" data-pane="socials" hidden>
+                <div class="detail-pane__copy">
+                  <h3 class="detail-pane__heading detail-pane__heading--socials">Find Me Around the Sky</h3>
+                  <p class="detail-pane__text">
+                    Always happy to trade weird ideas, swap inspiration, or just say hi! Follow along where I post works-in-progress, tiny builds, moodboards, and occasional creative ramblings.
+                  </p>
+
+                  <!-- Social Icons Row (instead of a button) -->
+                  <div class="social-pills" aria-label="Social Links">
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="Instagram" title="Instagram">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+                        <circle cx="12" cy="12" r="4.2" />
+                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                      </svg>
+                    </a>
+                    <a href="https://github.com/ItsMeLazy" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="GitHub" title="GitHub">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+                      </svg>
+                    </a>
+                    <a href="https://pinterest.com" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="Pinterest" title="Pinterest">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12.02 2C6.49 2 2 6.48 2 12c0 4.24 2.64 7.86 6.36 9.32-.09-.79-.17-2.01.04-2.87.18-.78 1.18-5.02 1.18-5.02s-.3-.6-.3-1.49c0-1.4.81-2.44 1.82-2.44.86 0 1.27.64 1.27 1.41 0 .86-.55 2.15-.83 3.35-.24 1 .5 1.82 1.49 1.82 1.79 0 3.16-1.89 3.16-4.61 0-2.41-1.73-4.1-4.21-4.1-2.87 0-4.55 2.15-4.55 4.37 0 .87.33 1.8.75 2.3.08.1.09.19.07.29-.08.32-.25 1-.28 1.14-.04.19-.15.23-.34.14-1.26-.59-2.05-2.43-2.05-3.91 0-3.18 2.31-6.11 6.67-6.11 3.5 0 6.22 2.49 6.22 5.82 0 3.47-2.19 6.27-5.23 6.27-1.02 0-1.98-.53-2.31-1.16l-.63 2.4c-.23.88-.84 1.98-1.25 2.65.94.29 1.94.45 2.98.45 5.52 0 10-4.48 10-10S17.54 2 12.02 2Z" />
+                      </svg>
+                    </a>
+                    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="YouTube" title="YouTube">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42A2.5 2.5 0 0 0 2.42 7.2 26.3 26.3 0 0 0 2 12a26.3 26.3 0 0 0 .42 4.81 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77A26.3 26.3 0 0 0 22 12a26.3 26.3 0 0 0-.42-4.81ZM10 15V9l5.2 3-5.2 3Z" />
+                      </svg>
+                    </a>
+                    <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="X (Twitter)" title="X">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
+                      </svg>
+                    </a>
+                    <a href="mailto:hello@thecrazywiz.dev" class="social-pill" aria-label="Email" title="Email">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                        <path d="M3.5 7l8.5 6 8.5-6" />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Animated Illustration (Socials) -->
+                <div class="detail-pane__visual" aria-hidden="true">
+                  <svg class="detail-art detail-art--socials" viewBox="0 0 320 260" fill="none">
+                    <circle cx="160" cy="130" r="102" fill="#E0F2FE" />
+                    <path d="M54 176 C92 170, 118 144, 140 120" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="6 8" stroke-linecap="round" />
+                    <g class="anim-plane-soar">
+                      <path d="M114 102 L242 58 L192 168 L164 132 L114 102 Z" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="3" stroke-linejoin="round" />
+                      <path d="M242 58 L164 132 L170 162 L192 142" fill="#BAE6FD" />
+                    </g>
+                    <g class="anim-float-slow">
+                      <path d="M62 204 C74 186, 102 184, 118 194 C132 172, 174 172, 188 192 C206 186, 228 194, 236 208 C206 218, 92 218, 62 204 Z" fill="#FFFFFF" />
+                    </g>
+                  </svg>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         3. Final Section: "Wanna stalk me ?" Newsletter CTA
+         ==================================================================== -->
+    <section class="stalk-section" id="stalk" aria-labelledby="stalk-heading">
+      <div class="section-container stalk-section__inner">
+        <h2 id="stalk-heading" class="stalk-section__heading">
+          Wanna stalk me ?
+        </h2>
+
+        <form id="stalk-newsletter-form" class="newsletter js-newsletter-form" novalidate>
+          <label for="stalk-newsletter-email" class="sr-only">Email address for weekly newsletter</label>
+          <input
+            id="stalk-newsletter-email"
+            name="email"
+            type="email"
+            class="newsletter__input"
+            placeholder="Sign up for my weekly newsletter"
+            autocomplete="email"
+            required
+          />
+          <button type="submit" class="newsletter__button">
+            Submit
+          </button>
+        </form>
+
+        <p class="newsletter__caption" role="status" aria-live="polite">
+          No spam, just occasional dispatches from above the clouds.
+        </p>
+      </div>
+
+      <!-- Subtle storybook meadow grass tufts at bottom (inspired by Reference.png) -->
+      <svg class="stalk-section__tufts" viewBox="0 0 1200 72" preserveAspectRatio="xMidYMax meet" fill="none" aria-hidden="true">
+        <path d="M320 72 C310 50, 294 34, 276 28 C302 26, 326 42, 340 62 C336 38, 344 16, 360 6 C362 26, 360 46, 364 64 C374 44, 392 28, 412 24 C396 42, 388 56, 388 72 Z" fill="#8CD843" opacity="0.6" />
+        <path d="M540 72 C532 42, 514 22, 494 14 C526 16, 550 34, 566 58 C568 32, 582 10, 606 2 C602 26, 594 46, 596 64 C612 40, 636 22, 662 18 C640 38, 628 54, 626 72 Z" fill="#A0DF4F" opacity="0.72" />
+        <path d="M770 72 C768 48, 756 30, 740 20 C768 24, 788 42, 798 62 C806 38, 824 22, 848 16 C836 36, 826 54, 826 72 Z" fill="#8CD843" opacity="0.58" />
+      </svg>
+    </section>
   </main>
+
+  <!-- ======================================================================
+       4. Thin Single-Strip Footer (Social Icons + Centered Logo)
+       ====================================================================== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="site-footer__inner">
+      <div class="site-footer__socials site-footer__socials--left" aria-label="Social links">
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="footer-icon" aria-label="Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+            <circle cx="12" cy="12" r="4.2" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+        <a href="https://github.com/ItsMeLazy" target="_blank" rel="noopener noreferrer" class="footer-icon" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+          </svg>
+        </a>
+        <a href="https://pinterest.com" target="_blank" rel="noopener noreferrer" class="footer-icon" aria-label="Pinterest" title="Pinterest">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.02 2C6.49 2 2 6.48 2 12c0 4.24 2.64 7.86 6.36 9.32-.09-.79-.17-2.01.04-2.87.18-.78 1.18-5.02 1.18-5.02s-.3-.6-.3-1.49c0-1.4.81-2.44 1.82-2.44.86 0 1.27.64 1.27 1.41 0 .86-.55 2.15-.83 3.35-.24 1 .5 1.82 1.49 1.82 1.79 0 3.16-1.89 3.16-4.61 0-2.41-1.73-4.1-4.21-4.1-2.87 0-4.55 2.15-4.55 4.37 0 .87.33 1.8.75 2.3.08.1.09.19.07.29-.08.32-.25 1-.28 1.14-.04.19-.15.23-.34.14-1.26-.59-2.05-2.43-2.05-3.91 0-3.18 2.31-6.11 6.67-6.11 3.5 0 6.22 2.49 6.22 5.82 0 3.47-2.19 6.27-5.23 6.27-1.02 0-1.98-.53-2.31-1.16l-.63 2.4c-.23.88-.84 1.98-1.25 2.65.94.29 1.94.45 2.98.45 5.52 0 10-4.48 10-10S17.54 2 12.02 2Z" />
+          </svg>
+        </a>
+      </div>
+
+      <a href="#top" class="site-footer__brand" aria-label="Back to top" title="TheCrazyWiz">
+        <img src="assets/lazywiz-logo.svg" alt="TheCrazyWiz Logo" class="site-footer__logo" width="32" height="32" />
+      </a>
+
+      <div class="site-footer__socials site-footer__socials--right" aria-label="More social links">
+        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="footer-icon" aria-label="YouTube" title="YouTube">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42A2.5 2.5 0 0 0 2.42 7.2 26.3 26.3 0 0 0 2 12a26.3 26.3 0 0 0 .42 4.81 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77A26.3 26.3 0 0 0 22 12a26.3 26.3 0 0 0-.42-4.81ZM10 15V9l5.2 3-5.2 3Z" />
+          </svg>
+        </a>
+        <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="footer-icon" aria-label="X (Twitter)" title="X">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
+          </svg>
+        </a>
+        <a href="mailto:hello@thecrazywiz.dev" class="footer-icon" aria-label="Email" title="Email">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <path d="M3.5 7l8.5 6 8.5-6" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
 
   <script src="wizard-svg.js"></script>
   <script src="script.js"></script>

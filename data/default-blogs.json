@@ -1,0 +1,122 @@
+[
+  {
+    "id": "c1",
+    "realm": "creative",
+    "title": "Picking a 3-Color Storybook Palette That Actually Feels Calm",
+    "desc": "How anchoring a whole site to just sky teal, warm orange, and plum-violet keeps whimsical art feeling clean and minimal.",
+    "tags": ["Color Theory", "Illustration", "Minimalism"],
+    "date": "Dec 18, 2026",
+    "motif": "palette",
+    "imageUrl": "",
+    "body": [
+      "Whenever I start a playful illustration, my first instinct is to throw every pastel rainbow swatch onto the canvas. It looks exciting for five minutes, and then suddenly everything competes for attention.",
+      "## Borrowing directly from the character",
+      "Pulling the whole website palette directly from the wizard character — sky teal from the robes, warm orange from the scarf, and plum-violet from the hat — instantly made every section feel like part of the same world.",
+      "> Constraint doesn't kill whimsy; it gives the playful details room to breathe.",
+      "Leaving generous off-white breathing room around those three colors lets the small illustrations shine without visual clutter, and makes switching between Creative and Dev feel intentional rather than loud."
+    ]
+  },
+  {
+    "id": "c2",
+    "realm": "creative",
+    "title": "Making Static Characters Feel Alive With Tiny Micro-Animations",
+    "desc": "Why a random double-blink and a gentle breeze do more for personality than flashy full-screen transitions ever could.",
+    "tags": ["Motion", "Illustration", "Storytelling"],
+    "date": "Dec 12, 2026",
+    "motif": "motion",
+    "imageUrl": "",
+    "body": [
+      "Real life rarely moves in perfect mechanical loops. Wind pauses, gusts arrive at different speeds, and nobody blinks on a strict 3.0-second metronome.",
+      "## Designing for subtle delight",
+      "Adding small random pauses between gusts, occasional quick double-blinks, and soft cursor-tracking pupils turns a flat hero graphic into a character that feels genuinely present while you explore the page.",
+      "The best micro-animations are the ones you barely notice consciously — until you turn them off and the whole scene suddenly feels quiet."
+    ]
+  },
+  {
+    "id": "c3",
+    "realm": "creative",
+    "title": "Pairing Tall Storybook Display Fonts With Crisp Condensed UI",
+    "desc": "Notes from testing Zen Loop, Medula One, Smythe, and Barlow Condensed together without making the page noisy.",
+    "tags": ["Typography", "Minimalism", "Storytelling"],
+    "date": "Dec 04, 2026",
+    "motif": "type",
+    "imageUrl": "",
+    "body": [
+      "Whimsical display fonts have tons of personality, which means they work best when given clear roles and plenty of quiet space.",
+      "By reserving Zen Loop for the curved hero greeting, Smythe for warm section titles, Medula One for crisp callouts, and clean condensed fonts for body copy and inputs, the site stays easy to read while keeping its storybook charm."
+    ]
+  },
+  {
+    "id": "c4",
+    "realm": "creative",
+    "title": "Sketching Silhouettes First Before Touching Color",
+    "desc": "A quick trick I’ve been enjoying lately: testing whether a card illustration still reads clearly in pure white on dark plum.",
+    "tags": ["Illustration", "Sketchbook", "Color Theory"],
+    "date": "Nov 25, 2026",
+    "motif": "sketch",
+    "imageUrl": "",
+    "body": [
+      "If a little character or woodland scene reads clearly as a crisp white silhouette, you know the shapes are doing the heavy lifting.",
+      "That simple constraint makes designing playful Explore cards way faster and way more fun before you ever pick up a brush."
+    ]
+  },
+  {
+    "id": "d1",
+    "realm": "dev",
+    "title": "Seam-Free Cloth Wind in SVG Using Displacement Filters",
+    "desc": "How moving individual SVG layers tore seams in my wizard’s cloak — and how one shared feDisplacementMap filter fixed it.",
+    "tags": ["SVG Tricks", "CSS", "Animation"],
+    "date": "Dec 19, 2026",
+    "motif": "wind",
+    "imageUrl": "",
+    "body": [
+      "Rotating separate SVG groups for a cloak, tunic, and scarf sounds simple until tiny gaps open up right where the shapes meet.",
+      "## One shared displacement field",
+      "Grouping the connected clothing layers under one SVG filter with feTurbulence, feOffset, and feDisplacementMap means every adjacent pixel moves with the exact same wave field — zero seams, smooth left-to-right ripples.",
+      "> When two shapes share a filter boundary, math guarantees they never tear apart.",
+      "Meanwhile, free-hanging accessories like the hat star and earrings can still swing gently as independent pendulums."
+    ]
+  },
+  {
+    "id": "d2",
+    "realm": "dev",
+    "title": "Smooth Cursor-Tracking Eyes With Vanilla JavaScript & Lerp",
+    "desc": "A tiny requestAnimationFrame loop that keeps SVG pupils gliding naturally toward the mouse without jitter.",
+    "tags": ["JavaScript", "SVG Tricks", "Animation"],
+    "date": "Dec 14, 2026",
+    "motif": "svg",
+    "imageUrl": "",
+    "body": [
+      "Snapping pupils directly to pointer coordinates feels robotic. Instead, computing a clamped direction vector from the eyes’ midpoint and easing toward it each frame with a 0.16 lerp factor makes the gaze feel soft and alive.",
+      "Keeping the upper lash arcs fixed while only translating the pupil groups preserves the hand-drawn look at every angle."
+    ]
+  },
+  {
+    "id": "d3",
+    "realm": "dev",
+    "title": "Corner-Circle Portal Transitions Using Pure CSS Transforms",
+    "desc": "How a single fixed circle anchored to a corner expands on hover to cover a nav link and scales cleanly to fill the whole screen.",
+    "tags": ["CSS", "Animation", "JavaScript"],
+    "date": "Dec 07, 2026",
+    "motif": "code",
+    "imageUrl": "",
+    "body": [
+      "Centering a 300px circle right on top-left or top-right (offset by -150px with transform-origin: center) keeps GPU transforms silky smooth.",
+      "Hovering scales it just enough to wrap the word; clicking scales it to 18x while morphing the corner label into the brand logo and sliding in the realm menu."
+    ]
+  },
+  {
+    "id": "d4",
+    "realm": "dev",
+    "title": "Preparing a Vanilla Frontend for Vercel & Custom Wix Domains",
+    "desc": "Keeping static assets clean, relative paths tidy, and URLs structured so deploying and wiring a backend later is effortless.",
+    "tags": ["Web Deploy", "JavaScript", "CSS"],
+    "date": "Nov 28, 2026",
+    "motif": "deploy",
+    "imageUrl": "",
+    "body": [
+      "Starting with clean HTML, CSS, and vanilla JavaScript keeps page loads instant and makes hosting on Vercel a one-minute step.",
+      "Adding serverless functions under api/ lets us store newsletter signups and publish new blogs from /dev without needing a heavy framework."
+    ]
+  }
+]

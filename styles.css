@@ -82,7 +82,74 @@ body {
 }
 
 /* ==========================================================================
-   Top Navigation Bar (Medula One for Creative / Dev)
+   Corner-Anchored Expanding Portal Circles (Creative = Colorful, Dev = Orange)
+   ========================================================================== */
+
+.portal-circle {
+  position: fixed;
+  top: -150px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  z-index: 65;
+  pointer-events: none;
+  transform-origin: center center;
+  transform: scale(0);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  will-change: transform;
+}
+
+.portal-circle--creative {
+  left: -150px;
+  background: radial-gradient(
+    circle at 42% 42%,
+    #9c68a8 0%,
+    #7f4c8c 45%,
+    #63376f 82%,
+    #4d2957 100%
+  );
+  box-shadow: 0 12px 40px rgba(99, 55, 111, 0.32);
+}
+
+.portal-circle--dev {
+  right: -150px;
+  background: radial-gradient(
+    circle at 58% 42%,
+    #ffb347 0%,
+    #f28c2b 42%,
+    #eb6f1b 78%,
+    #c74d0a 100%
+  );
+  box-shadow: 0 12px 40px rgba(235, 111, 27, 0.35);
+}
+
+/* On Hover: circle expands from corner to generously cover the word */
+body.is-hover-creative:not(.realm-creative):not(.realm-dev) .portal-circle--creative {
+  transform: scale(1.28);
+}
+
+body.is-hover-dev:not(.realm-creative):not(.realm-dev) .portal-circle--dev {
+  transform: scale(1.28);
+}
+
+/* On Click: circle expands to cover the entire viewport */
+body.realm-creative .portal-circle--creative {
+  transform: scale(18);
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.realm-dev .portal-circle--dev {
+  transform: scale(18);
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.realm-creative,
+body.realm-dev {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Top Navigation Bar (Medula One + Morphing Corner Logo + Slide-In Menu)
    ========================================================================== */
 
 .navbar {
@@ -90,9 +157,16 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 50;
+  z-index: 90;
   padding: clamp(14px, 2vh, 22px) clamp(20px, 4.2vw, 54px);
   pointer-events: none;
+  transition: background-color 0.28s ease, backdrop-filter 0.28s ease, box-shadow 0.28s ease;
+}
+
+.navbar.is-scrolled:not(.is-realm-active) {
+  background-color: rgba(0, 97, 132, 0.82);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 62, 86, 0.14);
 }
 
 .navbar__inner {
@@ -102,6 +176,21 @@ body {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  min-height: 46px;
+}
+
+.navbar__slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.navbar__slot--left {
+  justify-content: flex-start;
+}
+
+.navbar__slot--right {
+  justify-content: flex-end;
 }
 
 .navbar__link {
@@ -109,7 +198,9 @@ body {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   width: fit-content;
+  min-height: 44px;
   color: var(--white);
   text-decoration: none;
   font-family: var(--font-display-ui);
@@ -117,30 +208,37 @@ body {
   font-weight: 400;
   letter-spacing: 0.06em;
   line-height: 1;
-  padding: 6px 4px;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  padding: 6px 8px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
 }
 
-.navbar__link:first-child {
-  justify-self: start;
+.navbar__label {
+  display: inline-block;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
 }
 
-.navbar__link:last-child {
-  justify-self: end;
+.navbar__morph-logo {
+  position: absolute;
+  width: clamp(36px, 3.4vw, 44px);
+  height: auto;
+  opacity: 0;
+  transform: scale(0.35) rotate(-18deg);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+  pointer-events: none;
 }
 
 .navbar__link::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
   height: 2px;
   background: var(--white);
   border-radius: 2px;
   transform: scaleX(0);
   transform-origin: center;
-  transition: transform 0.22s ease;
+  transition: transform 0.22s ease, opacity 0.2s ease;
   opacity: 0.9;
 }
 
@@ -152,8 +250,7 @@ body {
 }
 
 .navbar__link:hover::after,
-.navbar__link:focus-visible::after,
-.navbar__link.is-active::after {
+.navbar__link:focus-visible::after {
   transform: scaleX(1);
 }
 
@@ -165,7 +262,7 @@ body {
   justify-content: center;
   padding: 4px;
   border-radius: 999px;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, filter 0.24s ease;
 }
 
 .navbar__brand:hover,
@@ -179,6 +276,263 @@ body {
   display: block;
   width: clamp(36px, 3.4vw, 44px);
   height: auto;
+}
+
+/* Slide-In Realm Menus (Explore · Blogs · Fun · News · Projects · Commissions) */
+.realm-menu {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.8vw, 26px);
+  position: absolute;
+  top: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+}
+
+.realm-menu--right {
+  right: 0;
+  transform: translate(48px, -50%);
+}
+
+.realm-menu--left {
+  left: 0;
+  transform: translate(-48px, -50%);
+}
+
+.realm-menu__link {
+  color: var(--white);
+  text-decoration: none;
+  font-family: var(--font-display-ui);
+  font-size: clamp(1.28rem, 1.65vw, 1.65rem);
+  letter-spacing: 0.055em;
+  padding: 6px 4px;
+  position: relative;
+  white-space: nowrap;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.realm-menu__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--white);
+  transform: scaleX(0);
+  transition: transform 0.22s ease;
+}
+
+.realm-menu__link:hover::after,
+.realm-menu__link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ---- Active State: CREATIVE Realm ---- */
+body.realm-creative .navbar__brand,
+body.realm-creative .navbar__link--dev {
+  opacity: 0;
+  transform: scale(0.75);
+  pointer-events: none;
+}
+
+body.realm-creative .navbar__link--creative::after {
+  opacity: 0;
+}
+
+body.realm-creative .navbar__link--creative .navbar__label {
+  opacity: 0;
+  transform: scale(0.3) rotate(14deg);
+}
+
+body.realm-creative .navbar__link--creative .navbar__morph-logo {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+body.realm-creative .realm-menu--right {
+  opacity: 1;
+  transform: translate(0, -50%);
+  pointer-events: auto;
+  transition-delay: 0.18s;
+}
+
+/* ---- Active State: DEV Realm ---- */
+body.realm-dev .navbar__brand,
+body.realm-dev .navbar__link--creative {
+  opacity: 0;
+  transform: scale(0.75);
+  pointer-events: none;
+}
+
+body.realm-dev .navbar__link--dev::after {
+  opacity: 0;
+}
+
+body.realm-dev .navbar__link--dev .navbar__label {
+  opacity: 0;
+  transform: scale(0.3) rotate(-14deg);
+}
+
+body.realm-dev .navbar__link--dev .navbar__morph-logo {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+body.realm-dev .realm-menu--left {
+  opacity: 1;
+  transform: translate(0, -50%);
+  pointer-events: auto;
+  transition-delay: 0.18s;
+}
+
+/* ==========================================================================
+   Transformed Realm Overlays (Creative = Colorful, Dev = Orange Coming Soon)
+   ========================================================================== */
+
+.realm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 24px 40px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease;
+}
+
+body.realm-creative .realm-overlay--creative,
+body.realm-dev .realm-overlay--dev {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0.24s;
+}
+
+.realm-overlay__clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.realm-cloud {
+  position: absolute;
+  height: auto;
+}
+
+.realm-cloud--1 {
+  width: clamp(180px, 24vw, 310px);
+  bottom: 10%;
+  left: 6%;
+  animation: cloud-float 14s ease-in-out infinite alternate;
+}
+
+.realm-cloud--2 {
+  width: clamp(140px, 18vw, 240px);
+  top: 20%;
+  right: 8%;
+  animation: cloud-float 16s ease-in-out infinite alternate-reverse;
+}
+
+.realm-overlay__card {
+  position: relative;
+  z-index: 2;
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+  padding: clamp(32px, 5vw, 52px) clamp(24px, 4vw, 44px);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+  color: var(--white);
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.realm-creative .realm-overlay--creative .realm-overlay__card,
+body.realm-dev .realm-overlay--dev .realm-overlay__card {
+  transform: translateY(0) scale(1);
+}
+
+.realm-overlay__eyebrow {
+  display: inline-block;
+  font-family: var(--font-display-ui);
+  font-size: 1.35rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  margin-bottom: 14px;
+}
+
+.realm-overlay__title {
+  font-family: var(--font-about);
+  font-size: clamp(2.8rem, 6vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  margin-bottom: 16px;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+}
+
+.realm-overlay__desc {
+  font-family: var(--font-input);
+  font-size: clamp(1.15rem, 1.5vw, 1.35rem);
+  line-height: 1.55;
+  opacity: 0.95;
+  margin-bottom: 28px;
+}
+
+.realm-overlay__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.realm-overlay__primary {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  border-radius: 999px;
+  padding: 12px 30px;
+  background: var(--white);
+  color: var(--teal-ink);
+  font-family: var(--font-display-ui);
+  font-size: 1.45rem;
+  letter-spacing: 0.06em;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.realm-overlay__primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+}
+
+.realm-overlay__back {
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+  padding: 11px 26px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+  font-family: var(--font-display-ui);
+  font-size: 1.4rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.realm-overlay__back:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.24);
 }
 
 /* ==========================================================================
@@ -828,6 +1182,732 @@ body {
 
   .newsletter__button {
     border-radius: 0 0 10px 10px;
+  }
+
+  .realm-menu {
+    gap: 10px;
+  }
+
+  .realm-menu__link {
+    font-size: 1.05rem;
+  }
+}
+
+/* ==========================================================================
+   Lower Page Sections — Shared Container & Typography
+   ========================================================================== */
+
+.section-container {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 40px);
+}
+
+.section-pill {
+  display: inline-block;
+  font-family: var(--font-input);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0e7490;
+  background: rgba(136, 239, 244, 0.38);
+  border: 1px solid rgba(31, 159, 196, 0.22);
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.section-heading {
+  font-family: var(--font-heading);
+  font-size: clamp(2.15rem, 3.8vw, 3.1rem);
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--teal-ink);
+  letter-spacing: 0.015em;
+}
+
+/* ==========================================================================
+   1. Introduction Section
+   ========================================================================== */
+
+.intro-section {
+  background: linear-gradient(180deg, var(--ground-ice) 0%, #f5feff 60%, #ffffff 100%);
+  padding: clamp(56px, 8vh, 92px) 0 clamp(32px, 5vh, 52px);
+}
+
+.intro-section__inner {
+  text-align: center;
+  max-width: 780px;
+}
+
+.intro-section__lead {
+  margin-top: 16px;
+  font-family: var(--font-input);
+  font-size: clamp(1.18rem, 1.55vw, 1.4rem);
+  line-height: 1.62;
+  color: #366477;
+}
+
+.intro-section__lead strong {
+  color: var(--teal-ink);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   2. Explore Section — Reference-Inspired Storybook Cards
+   ========================================================================== */
+
+.explore-section {
+  background: #ffffff;
+  padding: clamp(24px, 4vh, 44px) 0 clamp(56px, 8vh, 88px);
+}
+
+.explore-section__header {
+  text-align: center;
+  margin-bottom: clamp(28px, 4vh, 42px);
+}
+
+.explore-section__sub {
+  margin-top: 8px;
+  font-family: var(--font-input);
+  font-size: clamp(1.08rem, 1.35vw, 1.24rem);
+  color: var(--teal-muted);
+}
+
+/* 5-Column Bento Row: Wide Me Card (2fr) + 3 Tall Cards (1fr each) */
+.explore-grid {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr 1fr 1fr;
+  gap: clamp(14px, 1.8vw, 22px);
+  align-items: stretch;
+}
+
+.explore-card {
+  position: relative;
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(16px, 2vw, 22px);
+  min-height: clamp(275px, 28vw, 335px);
+  text-align: left;
+  color: var(--white);
+  box-shadow: 0 10px 28px rgba(23, 92, 116, 0.1);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    outline-color 0.2s ease;
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+}
+
+.explore-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 36px rgba(23, 92, 116, 0.18);
+}
+
+.explore-card:focus-visible {
+  outline-color: var(--teal-ink);
+}
+
+.explore-card.is-selected {
+  transform: translateY(-4px);
+  outline-color: #38bdf8;
+  box-shadow: 0 18px 36px rgba(14, 165, 233, 0.24);
+}
+
+.explore-card--creative.is-selected {
+  outline-color: #855091;
+  box-shadow: 0 18px 36px rgba(107, 59, 117, 0.24);
+}
+
+.explore-card--dev.is-selected {
+  outline-color: #eb7f25;
+  box-shadow: 0 18px 36px rgba(235, 127, 37, 0.26);
+}
+
+.explore-card--socials.is-selected {
+  outline-color: #0ea5e9;
+}
+
+/* Card 1: ME (Reference Dark-Plum Storybook Card with Wobbly DynaPuff Bold) */
+.explore-card--me {
+  background: linear-gradient(160deg, #4b1d36 0%, #3a1429 100%);
+  align-items: center;
+  text-align: center;
+  padding-bottom: 18px;
+}
+
+.explore-card__art--me {
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+}
+
+.explore-card__art--me svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.explore-card__wobbly-title {
+  font-family: var(--font-about);
+  font-weight: 700;
+  font-size: clamp(3.3rem, 5.2vw, 4.7rem);
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  color: var(--white);
+  margin-top: 4px;
+  display: block;
+}
+
+.explore-card__hint {
+  font-family: var(--font-input);
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  margin-top: 6px;
+}
+
+/* Tall Cards Shared Typography */
+.explore-card__tall-title {
+  font-family: var(--font-display-ui);
+  font-size: clamp(1.95rem, 2.5vw, 2.45rem);
+  letter-spacing: 0.06em;
+  line-height: 0.95;
+  text-align: center;
+  width: 100%;
+  z-index: 2;
+}
+
+.explore-card__tall-sub {
+  font-family: var(--font-input);
+  font-size: 0.98rem;
+  opacity: 0.9;
+  text-align: center;
+  width: 100%;
+  margin-top: 4px;
+  z-index: 2;
+}
+
+.explore-card__art--tall {
+  width: 100%;
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.explore-card__art--tall svg {
+  width: 100%;
+  max-width: 175px;
+  height: auto;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.explore-card:hover .explore-card__art--tall svg {
+  transform: translateY(-4px) scale(1.04);
+}
+
+/* Card 2: CREATIVE (Minimal Storybook Plum-Violet matching Wizard's Hat) */
+.explore-card--creative {
+  background: linear-gradient(155deg, #9c68a8 0%, #7d4a8a 54%, #63376f 100%);
+}
+
+/* Card 3: DEV */
+.explore-card--dev {
+  background: linear-gradient(160deg, #ffbd3b 0%, #f28c2b 52%, #e06312 100%);
+}
+
+/* Card 4: SOCIALS */
+.explore-card--socials {
+  background: linear-gradient(160deg, #38bdf8 0%, #0ea5e9 56%, #0284c7 100%);
+}
+
+/* ==========================================================================
+   Expandable Detail Showcase Panel (Opens smoothly under the Explore cards)
+   ========================================================================== */
+
+.explore-detail-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition: grid-template-rows 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.36s ease,
+    margin-top 0.42s ease;
+}
+
+.explore-detail-shell.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: clamp(22px, 3vh, 32px);
+}
+
+.explore-detail-shell__inner {
+  overflow: hidden;
+}
+
+.explore-detail {
+  position: relative;
+  background: linear-gradient(145deg, #f7feff 0%, #ffffff 55%, #f0fbfe 100%);
+  border: 1.5px solid #d4eef4;
+  border-radius: 24px;
+  padding: clamp(26px, 3.8vw, 44px);
+  box-shadow: 0 16px 40px rgba(23, 92, 116, 0.08);
+}
+
+.explore-detail__close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #d4e8ef;
+  background: var(--white);
+  color: var(--teal-ink);
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.explore-detail__close:hover {
+  background: #e7fafd;
+  transform: rotate(90deg);
+}
+
+.detail-pane {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+  animation: pane-fade-in 0.38s ease;
+}
+
+.detail-pane[hidden] {
+  display: none;
+}
+
+.detail-pane__heading {
+  font-family: var(--font-heading);
+  font-size: clamp(2.1rem, 3.4vw, 2.95rem);
+  font-weight: 400;
+  line-height: 1.08;
+  margin-bottom: 14px;
+}
+
+/* Assigned Heading Colors */
+.detail-pane__heading--me {
+  color: #0ea5e9; /* Sky Blue */
+}
+
+.detail-pane__heading--creative {
+  color: #7d4a8a; /* Minimal Storybook Plum-Violet */
+}
+
+.detail-pane__heading--dev {
+  color: #eb7f25; /* Orange */
+}
+
+.detail-pane__heading--socials {
+  color: #0284c7; /* Sky Blue */
+}
+
+.detail-pane__text {
+  font-family: var(--font-input);
+  font-size: clamp(1.14rem, 1.4vw, 1.32rem);
+  line-height: 1.62;
+  color: #366477;
+  margin-bottom: 24px;
+}
+
+/* Navigation Buttons (Creative & Dev only) */
+.detail-pane__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 28px;
+  font-family: var(--font-display-ui);
+  font-size: 1.55rem;
+  letter-spacing: 0.06em;
+  color: var(--white);
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.detail-pane__btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.detail-pane__btn--creative {
+  background: linear-gradient(180deg, #9561a1 0%, #784685 100%);
+  border-bottom: 4px solid #593164;
+  box-shadow: 0 8px 20px rgba(107, 59, 117, 0.26);
+}
+
+.detail-pane__btn--dev {
+  background: linear-gradient(180deg, var(--orange-top) 0%, var(--orange-main) 100%);
+  border-bottom: 4px solid var(--orange-shadow);
+  box-shadow: 0 8px 20px rgba(235, 127, 37, 0.28);
+}
+
+/* 3 Confidence Circles (Me Panel) */
+.confidence-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(16px, 2.4vw, 28px);
+  margin-top: 8px;
+}
+
+.confidence-ring {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confidence-ring__svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.confidence-ring__track {
+  fill: none;
+  stroke: #e2f2f7;
+  stroke-width: 7;
+}
+
+.confidence-ring__progress {
+  fill: none;
+  stroke-width: 7.5;
+  stroke-linecap: round;
+  stroke-dasharray: 289.03;
+  stroke-dashoffset: 289.03;
+  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.explore-detail-shell.is-open .confidence-ring__progress {
+  stroke-dashoffset: calc(289.03 * (1 - var(--pct) / 100));
+}
+
+.confidence-ring__progress--dev {
+  stroke: #eb7f25; /* Orange */
+}
+
+.confidence-ring__progress--creative {
+  stroke: #855091; /* Storybook Plum-Violet */
+}
+
+.confidence-ring__progress--me {
+  stroke: #0ea5e9; /* Sky Blue */
+}
+
+.confidence-ring__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.confidence-ring__value {
+  font-family: var(--font-display-ui);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--teal-ink);
+}
+
+.confidence-ring__name {
+  font-family: var(--font-input);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--teal-muted);
+  margin-top: 2px;
+}
+
+/* Social Icon Pills (Socials Panel) */
+.social-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.social-pill {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--white);
+  border: 1.5px solid #cde8f1;
+  color: var(--teal-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(23, 92, 116, 0.07);
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.social-pill svg {
+  width: 22px;
+  height: 22px;
+}
+
+.social-pill:hover {
+  transform: translateY(-3px);
+  background: #0ea5e9;
+  border-color: #0ea5e9;
+  color: var(--white);
+}
+
+/* Right Column Animated Illustrations */
+.detail-pane__visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.detail-art {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  overflow: visible;
+}
+
+.anim-float-slow {
+  animation: detail-float 4.6s ease-in-out infinite;
+}
+
+.anim-orbit-gentle {
+  transform-box: view-box;
+  transform-origin: 160px 130px;
+  animation: detail-orbit 7s ease-in-out infinite alternate;
+}
+
+.anim-twinkle {
+  animation: detail-twinkle 2.6s ease-in-out infinite;
+}
+
+.anim-plane-soar {
+  animation: detail-plane 3.8s ease-in-out infinite;
+}
+
+@keyframes pane-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes detail-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes detail-orbit {
+  0% {
+    transform: rotate(-4deg) translateY(0);
+  }
+  100% {
+    transform: rotate(5deg) translateY(-6px);
+  }
+}
+
+@keyframes detail-twinkle {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes detail-plane {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(8px, -8px) rotate(-3deg);
+  }
+}
+
+/* ==========================================================================
+   3. Final Section: "Wanna stalk me ?" Newsletter CTA
+   ========================================================================== */
+
+.stalk-section {
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #effbfd 100%);
+  padding: clamp(44px, 7vh, 76px) 0 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+.stalk-section__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: clamp(32px, 5vh, 52px);
+}
+
+.stalk-section__heading {
+  font-family: var(--font-display-ui);
+  font-size: clamp(2.15rem, 4vw, 3.35rem);
+  font-weight: 400;
+  letter-spacing: 0.045em;
+  color: var(--teal-ink);
+  margin-bottom: 18px;
+}
+
+.stalk-section__tufts {
+  display: block;
+  width: 100%;
+  max-width: 1180px;
+  height: clamp(38px, 5vw, 62px);
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   4. Thin Single-Strip Footer (Social Icons + Centered Logo)
+   ========================================================================== */
+
+.site-footer {
+  background: #0d4c63;
+  color: var(--white);
+  padding: 12px clamp(16px, 4vw, 48px);
+}
+
+.site-footer__inner {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.site-footer__socials {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 22px);
+}
+
+.site-footer__socials--left {
+  justify-content: flex-end;
+}
+
+.site-footer__socials--right {
+  justify-content: flex-start;
+}
+
+.footer-icon {
+  color: rgba(246, 254, 255, 0.84);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  transition: transform 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.footer-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.footer-icon:hover {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-2px);
+}
+
+.site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  transition: transform 0.24s ease;
+}
+
+.site-footer__brand:hover {
+  transform: scale(1.1);
+}
+
+.site-footer__logo {
+  display: block;
+  width: 32px;
+  height: auto;
+}
+
+/* ==========================================================================
+   Responsive Adjustments for Lower Sections
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .explore-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .explore-card--me {
+    grid-column: span 2;
+    min-height: 250px;
+  }
+
+  .detail-pane {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .confidence-row,
+  .social-pills {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .explore-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .explore-card--me {
+    grid-column: span 1;
+  }
+
+  .explore-card {
+    min-height: 230px;
   }
 }
 

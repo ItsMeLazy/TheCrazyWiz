@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>/dev — TheCrazyWiz Admin</title>
+  <link rel="icon" type="image/svg+xml" href="assets/lazywiz-logo.svg" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1419;
+      --panel: #161d24;
+      --border: #26323e;
+      --text: #e6edf3;
+      --muted: #8b9bb0;
+      --accent: #eb7f25;
+      --danger: #e5534b;
+      --ok: #3fb950;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 1.25rem; margin: 0; }
+    h2 { font-size: 1rem; margin: 0 0 12px; color: var(--accent); }
+    a { color: #7cc4fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .notice {
+      font-size: 0.85rem;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: rgba(235, 127, 37, 0.12);
+      border: 1px solid rgba(235, 127, 37, 0.4);
+      color: #ffd3a8;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0b0f14;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    textarea { min-height: 150px; resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    button {
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: #111;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text);
+    }
+    button.danger {
+      background: transparent;
+      border-color: rgba(229, 83, 75, 0.5);
+      color: var(--danger);
+      padding: 4px 10px;
+      font-size: 0.8rem;
+    }
+    .status { font-size: 0.85rem; margin-top: 8px; min-height: 1.2em; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--danger); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      background: #212c37;
+      margin-right: 4px;
+    }
+    .meta-bar { display: flex; gap: 14px; align-items: center; font-size: 0.82rem; color: var(--muted); }
+    [hidden] { display: none !important; }
+    @media (max-width: 680px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>/dev — TheCrazyWiz Admin</h1>
+        <div class="meta-bar">
+          <a href="index.html">Home</a>
+          <a href="blogs.html?realm=creative">Creative Blogs</a>
+          <a href="blogs.html?realm=dev">Dev Blogs</a>
+          <span id="storage-badge">Storage: checking...</span>
+        </div>
+      </div>
+      <button type="button" id="logout-btn" class="secondary" hidden>Log out</button>
+    </header>
+
+    <!-- Login View -->
+    <section class="panel" id="login-panel" hidden>
+      <h2>Admin Login</h2>
+      <p id="default-pw-hint" class="notice" hidden>
+        No <code>ADMIN_PASSWORD</code> env var is set yet — using dev fallback password: <code>crazywiz-dev</code>. Set <code>ADMIN_PASSWORD</code> in Vercel Project Settings before going live.
+      </p>
+      <form id="login-form">
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" placeholder="Enter admin password" required autocomplete="current-password" />
+        <button type="submit">Log in</button>
+        <div id="login-status" class="status" role="status"></div>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <div id="dashboard" hidden>
+      <div id="ephemeral-warning" class="notice" hidden>
+        Storage is currently <strong>ephemeral (/tmp)</strong>. Attach a <strong>Vercel Blob</strong> store (sets <code>BLOB_READ_WRITE_TOKEN</code>) in your Vercel project so published blogs and newsletter signups persist permanently across deployments.
+      </div>
+
+      <!-- Publish New Blog -->
+      <section class="panel">
+        <h2>Publish New Blog</h2>
+        <form id="publish-form">
+          <div class="row">
+            <div>
+              <label for="blog-realm">Realm</label>
+              <select id="blog-realm" name="realm">
+                <option value="dev">Dev</option>
+                <option value="creative">Creative</option>
+              </select>
+            </div>
+            <div>
+              <label for="blog-date">Publish Date (optional, defaults to today)</label>
+              <input id="blog-date" name="date" type="date" />
+            </div>
+          </div>
+
+          <label for="blog-title">Title</label>
+          <input id="blog-title" name="title" type="text" placeholder="e.g. How I built my floating wizard realm" required />
+
+          <label for="blog-desc">Short Description (1-2 lines shown on Blogs list &amp; article subtitle)</label>
+          <input id="blog-desc" name="desc" type="text" placeholder="A short hook describing what this post is about..." required />
+
+          <div class="row">
+            <div>
+              <label for="blog-tags">3 Tags (comma-separated)</label>
+              <input id="blog-tags" name="tags" type="text" placeholder="JavaScript, SVG Tricks, Animation" required />
+            </div>
+            <div>
+              <label for="blog-motif">Fallback Minimal Illustration Motif</label>
+              <select id="blog-motif" name="motif">
+                <option value="code">Code Window</option>
+                <option value="svg">SVG Curve</option>
+                <option value="wind">Wind Strokes</option>
+                <option value="deploy">Deploy Triangle</option>
+                <option value="palette">Color Palette</option>
+                <option value="motion">Motion Arc</option>
+                <option value="type">Typography</option>
+                <option value="sketch">Sketchbook</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="blog-image">Cover Image URL (optional https://... — overrides SVG motif)</label>
+          <input id="blog-image" name="imageUrl" type="url" placeholder="https://..." />
+
+          <label for="blog-body">Article Body (separate paragraphs with a blank line; use "## Heading" for subheadings and "&gt; Quote" for pull quotes)</label>
+          <textarea id="blog-body" name="body" placeholder="Write your full post here..." required></textarea>
+
+          <button type="submit" id="publish-btn">Publish Blog</button>
+          <div id="publish-status" class="status" role="status"></div>
+        </form>
+      </section>
+
+      <!-- Published Blogs List -->
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 style="margin:0;">Published Blogs (<span id="blogs-count">0</span>)</h2>
+          <button type="button" id="refresh-blogs-btn" class="secondary">Refresh</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Realm</th>
+                <th>Title</th>
+                <th>Tags</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-blogs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Newsletter Subscribers -->
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 style="margin:0;">Newsletter Registrations (<span id="subs-count">0</span>)</h2>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="copy-subs-btn" class="secondary">Copy All Emails</button>
+            <button type="button" id="refresh-subs-btn" class="secondary">Refresh</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Source</th>
+                <th>Registered At</th>
+              </tr>
+            </thead>
+            <tbody id="admin-subs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="dev.js"></script>
+</body>
+</html>
