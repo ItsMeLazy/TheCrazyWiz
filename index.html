@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TheCrazyWiz — Welcome to My Realm Above the Clouds</title>
+  <meta
+    name="description"
+    content="Personal portfolio and realm of TheCrazyWiz — Creative works, Dev projects, blogs, knowledge base, and weekly notes."
+  />
+  <link rel="icon" type="image/svg+xml" href="assets/lazywiz-logo.svg" />
+
+  <!-- Google Fonts for whimsical storybook display & crisp condensed UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Pompiere&family=Yanone+Kaffeesatz:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body id="top">
+  <!-- Top Navigation Bar -->
+  <header class="navbar" role="banner">
+    <nav class="navbar__inner" aria-label="Primary Navigation">
+      <a href="#creative" id="nav-creative" class="navbar__link" data-section="creative">
+        Creative
+      </a>
+
+      <a
+        href="#top"
+        id="nav-home"
+        class="navbar__brand"
+        aria-label="TheCrazyWiz Home"
+        title="Home"
+      >
+        <img
+          src="assets/lazywiz-logo.svg"
+          alt="TheCrazyWiz Home"
+          class="navbar__logo"
+          width="42"
+          height="42"
+        />
+      </a>
+
+      <a href="#dev" id="nav-dev" class="navbar__link" data-section="dev">
+        Dev
+      </a>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="hero" aria-label="Welcome Hero">
+    <!-- Background Atmospheric Vector Layer (Sky, Birds, Floating Clouds, Mountains, Horizon) -->
+    <div class="hero__backdrop" aria-hidden="true">
+      <!-- Stylized White Birds (Upper Right) -->
+      <svg class="hero__birds" viewBox="0 0 180 80" fill="none">
+        <path
+          d="M12 48 C24 28, 40 24, 52 38 C60 28, 72 28, 86 42 C72 37, 61 39, 52 49 C40 37, 26 40, 12 48 Z"
+          fill="#FFFFFF"
+        />
+        <path
+          d="M62 28 C72 14, 86 12, 96 22 C104 16, 114 16, 124 27 C112 22, 102 23, 95 31 C86 22, 74 23, 62 28 Z"
+          fill="#FFFFFF"
+        />
+        <path
+          d="M114 48 C122 36, 134 35, 142 44 C148 39, 156 40, 164 49 C155 45, 148 46, 142 52 C134 45, 124 45, 114 48 Z"
+          fill="#FFFFFF"
+        />
+        <path
+          d="M84 54 C90 48, 97 48, 103 54 C97 52, 91 52, 84 54 Z"
+          fill="#FFFFFF"
+          opacity="0.92"
+        />
+      </svg>
+
+      <!-- Floating Cloud: Left -->
+      <svg class="cloud cloud--left" viewBox="0 0 260 110" fill="none">
+        <path
+          d="M8 94 C18 82, 32 76, 48 76 C45 64, 54 52, 68 54 C76 55, 82 60, 86 66 C98 46, 132 22, 168 22 C194 22, 206 36, 198 52 C193 62, 186 68, 178 72 C196 66, 218 68, 232 80 C240 87, 246 92, 250 96 C230 100, 188 102, 126 102 C66 102, 26 99, 8 94 Z"
+          fill="#FFFFFF"
+        />
+        <path
+          d="M14 95 C46 92, 90 90, 144 92 C190 93, 224 92, 246 95 C224 100, 182 103, 126 103 C68 103, 30 99, 14 95 Z"
+          fill="#C2F1F5"
+        />
+      </svg>
+
+      <!-- Floating Cloud: Right Upper -->
+      <svg class="cloud cloud--right-top" viewBox="0 0 180 95" fill="none">
+        <path
+          d="M12 76 C22 68, 34 64, 46 66 C34 46, 28 24, 42 18 C54 13, 68 26, 78 42 C82 28, 94 22, 102 30 C108 36, 107 48, 104 54 C116 44, 132 42, 140 52 C146 59, 144 68, 140 72 C154 71, 164 74, 170 79 C144 84, 106 86, 68 85 C38 84, 20 80, 12 76 Z"
+          fill="#FFFFFF"
+        />
+        <path
+          d="M16 76 C48 73, 118 73, 166 78 C142 84, 106 86, 68 85 C40 84, 24 80, 16 76 Z"
+          fill="#C2F1F5"
+        />
+      </svg>
+
+      <!-- Floating Cloud: Right Lower -->
+      <svg class="cloud cloud--right-bottom" viewBox="0 0 210 130" fill="none">
+        <path
+          d="M6 108 C20 96, 40 90, 62 92 C54 76, 56 54, 72 52 C84 50, 94 62, 100 72 C110 42, 140 16, 178 12 C192 10, 204 14, 210 20 L210 116 C176 122, 122 124, 68 122 C36 120, 16 114, 6 108 Z"
+          fill="#FFFFFF"
+        />
+        <path
+          d="M10 109 C56 104, 138 103, 210 106 L210 116 C174 122, 120 124, 68 122 C36 120, 18 114, 10 109 Z"
+          fill="#C2F1F5"
+        />
+      </svg>
+
+      <!-- Distant Horizon, Water Shimmer, and Central Teal Mountain -->
+      <svg
+        class="hero__landscape"
+        viewBox="0 0 1440 420"
+        preserveAspectRatio="xMidYMax slice"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="mtnMainGrad" x1="720" y1="30" x2="720" y2="380" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#87EFE9" />
+            <stop offset="48%" stop-color="#4ED8D2" />
+            <stop offset="100%" stop-color="#3CC8C4" />
+          </linearGradient>
+          <linearGradient id="mtnShadeGrad" x1="900" y1="60" x2="1120" y2="370" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#58DDD7" />
+            <stop offset="100%" stop-color="#35C1BC" />
+          </linearGradient>
+          <linearGradient id="waterGrad" x1="0" y1="265" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#90ECF5" />
+            <stop offset="35%" stop-color="#B9F5F8" />
+            <stop offset="100%" stop-color="#E7FAFD" />
+          </linearGradient>
+        </defs>
+
+        <!-- Distant Pale Mountain Silhouette -->
+        <path
+          d="M0 245 L58 205 L118 228 L175 186 L248 220 L318 184 L405 225 L510 170 L615 210 L825 210 L935 170 L1035 224 L1120 182 L1195 218 L1265 184 L1328 224 L1388 198 L1440 228 L1440 310 L0 310 Z"
+          fill="#9CF0F6"
+          opacity="0.78"
+        />
+
+        <!-- Sea Horizon Band -->
+        <rect x="0" y="268" width="1440" height="152" fill="url(#waterGrad)" />
+
+        <!-- Subtle Water Shimmer Lines (Left & Right) -->
+        <g stroke="#E3FDFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85">
+          <line x1="18" y1="286" x2="88" y2="286" />
+          <line x1="56" y1="298" x2="132" y2="298" />
+          <line x1="8" y1="312" x2="62" y2="312" />
+          <line x1="1312" y1="286" x2="1402" y2="286" />
+          <line x1="1348" y1="299" x2="1428" y2="299" />
+          <line x1="1296" y1="313" x2="1364" y2="313" />
+        </g>
+
+        <!-- Central Teal Mountain Peak Behind the Cloud -->
+        <path
+          d="M150 368 L410 148 L508 114 L720 34 L932 114 L1030 148 L1290 368 Z"
+          fill="url(#mtnMainGrad)"
+        />
+        <!-- Mountain Light Facet (Left Ridge) -->
+        <path
+          d="M150 368 L410 148 L508 114 L620 72 L560 176 L468 232 L345 368 Z"
+          fill="#8BF2EC"
+          opacity="0.65"
+        />
+        <!-- Mountain Deep Facet (Right Ridge) -->
+        <path
+          d="M720 34 L932 114 L1030 148 L1290 368 L1085 368 L948 214 L828 164 Z"
+          fill="url(#mtnShadeGrad)"
+          opacity="0.9"
+        />
+      </svg>
+    </div>
+
+    <!-- Main Centered Hero Stage -->
+    <div class="hero__stage">
+      <!-- Golden Sun Behind Wizard -->
+      <div class="hero__sun" aria-hidden="true"></div>
+
+      <!-- Hero Display Headline + Wizard Centerpiece -->
+      <div class="hero__centerpiece">
+        <h1 class="hero__title">
+          <span class="hero__title-side hero__title-side--left">
+            <span class="hero__title-line">WELCOME</span>
+            <span class="hero__title-line">TO MY</span>
+            <span class="hero__title-line hero__title-line--accent">
+              REALM
+              <!-- Delicate Left Botanical Flourish -->
+              <svg class="flourish flourish--left" viewBox="0 0 80 32" fill="none" aria-hidden="true">
+                <path
+                  d="M6 12 C18 24, 38 26, 54 14 C62 8, 70 10, 74 16"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+                <circle cx="14" cy="22" r="2.2" fill="currentColor" opacity="0.85" />
+              </svg>
+            </span>
+          </span>
+
+          <span class="hero__title-side hero__title-side--right">
+            <span class="hero__title-line">
+              ABOVE
+              <!-- Delicate Right Leaf & Swirl Ornaments -->
+              <svg class="flourish flourish--right" viewBox="0 0 64 120" fill="none" aria-hidden="true">
+                <!-- Top leaves -->
+                <path
+                  d="M8 22 C22 10, 38 12, 46 22 C36 28, 20 28, 8 22 Z"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M6 34 C16 28, 30 32, 36 42 C24 44, 14 42, 6 34 Z"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+                <!-- Middle curl -->
+                <path
+                  d="M12 52 C28 50, 38 62, 28 72 C20 79, 10 72, 16 64 C20 59, 26 62, 24 66"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+                <!-- Lower floating leaf -->
+                <path
+                  d="M6 94 C18 82, 36 84, 42 94 C32 104, 16 104, 6 94 Z"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="hero__title-line">THE</span>
+            <span class="hero__title-line">CLOUDS</span>
+          </span>
+        </h1>
+
+        <!-- Whimsical Wizard Character (Swap src to local SVG if preferred) -->
+        <div class="hero__wizard-wrap">
+          <img
+            src="assets/wizard.png"
+            alt="Whimsical teal-robed wizard with a golden bird and wooden staff"
+            class="hero__wizard"
+            width="520"
+            height="780"
+          />
+        </div>
+      </div>
+
+      <!-- Foreground Fluffy Cloud + Curved Orange Arrows + Newsletter CTA -->
+      <section class="hero__cloud-card" aria-labelledby="newsletter-heading">
+        <!-- Left Hand-Drawn Orange Curved Arrow -->
+        <svg class="hero__arrow hero__arrow--left" viewBox="0 0 130 185" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="arrowGradL" x1="20" y1="15" x2="100" y2="170" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFA524" />
+              <stop offset="100%" stop-color="#EE6E0B" />
+            </linearGradient>
+          </defs>
+          <!-- Back loop (tucks behind cloud shoulder) -->
+          <path
+            d="M84 54 C62 18, 22 10, 18 38 C14 70, 50 124, 96 156"
+            stroke="url(#arrowGradL)"
+            stroke-width="15"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <!-- Arrowhead -->
+          <path
+            d="M54 156 L104 162 L94 114"
+            stroke="#EE6E0B"
+            stroke-width="15"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <!-- Right Hand-Drawn Orange Curved Arrow -->
+        <svg class="hero__arrow hero__arrow--right" viewBox="0 0 130 185" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="arrowGradR" x1="110" y1="15" x2="30" y2="170" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFA524" />
+              <stop offset="100%" stop-color="#EE6E0B" />
+            </linearGradient>
+          </defs>
+          <!-- Back loop -->
+          <path
+            d="M46 54 C68 18, 108 10, 112 38 C116 70, 80 124, 34 156"
+            stroke="url(#arrowGradR)"
+            stroke-width="15"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <!-- Arrowhead -->
+          <path
+            d="M76 156 L26 162 L36 114"
+            stroke="#EE6E0B"
+            stroke-width="15"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <!-- Foreground Fluffy White Cloud Shape -->
+        <svg
+          class="hero__cloud-svg"
+          viewBox="0 0 1160 390"
+          preserveAspectRatio="none"
+          fill="none"
+          aria-hidden="true"
+        >
+          <!-- Main Fluffy Cloud Body -->
+          <path
+            d="M12 356
+               C26 320, 62 296, 104 294
+               C116 244, 162 206, 218 208
+               C210 150, 250 100, 310 98
+               C352 96, 386 118, 404 148
+               C428 112, 474 92, 520 104
+               C548 112, 568 128, 582 146
+               C606 90, 666 54, 732 62
+               C796 70, 842 122, 844 184
+               C892 178, 940 206, 954 252
+               C998 248, 1042 272, 1062 308
+               C1104 312, 1138 332, 1152 358
+               C1130 374, 1068 380, 972 380
+               L188 380
+               C92 380, 32 374, 12 356 Z"
+            fill="#FFFFFF"
+          />
+          <!-- Soft Mint-Cyan Cloud Base Contour -->
+          <path
+            d="M16 356
+               C78 346, 146 348, 224 358
+               C312 368, 412 352, 520 356
+               C630 360, 742 368, 848 352
+               C936 338, 1042 346, 1148 358
+               C1124 374, 1064 382, 972 382
+               L188 382
+               C94 382, 34 374, 16 356 Z"
+            fill="#CDF4F2"
+          />
+        </svg>
+
+        <!-- CTA Content Inside Cloud -->
+        <div class="hero__cta">
+          <h2 id="newsletter-heading" class="hero__cta-heading">
+            Want to know<br />what’s up here ?
+          </h2>
+
+          <form id="newsletter-form" class="newsletter" novalidate>
+            <label for="newsletter-email" class="sr-only">
+              Email address for weekly newsletter
+            </label>
+            <input
+              id="newsletter-email"
+              name="email"
+              type="email"
+              class="newsletter__input"
+              placeholder="Sign up for my weekly newsletter"
+              autocomplete="email"
+              required
+            />
+            <button id="newsletter-submit" type="submit" class="newsletter__button">
+              Submit
+            </button>
+          </form>
+
+          <p id="newsletter-caption" class="newsletter__caption" role="status" aria-live="polite">
+            Get weekly notes on new builds, experiments, and ideas from my realm.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
