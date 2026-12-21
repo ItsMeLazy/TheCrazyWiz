@@ -109,17 +109,13 @@
     btn.addEventListener("click", () => setRealm(null));
   });
 
-  // Slide-in Realm Menu links (allow real page links like Blogs to navigate normally)
-  document.querySelectorAll(".realm-menu__link:not(.realm-menu__link--page)").forEach((link) => {
+  // Clicking Explore inside a realm menu closes the overlay and scrolls to Explore
+  document.querySelectorAll("[data-jump-explore]").forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
-      const label = link.textContent.trim();
-      const overlay = activeRealm === "creative" ? overlayCreative : overlayDev;
-      if (!overlay) return;
-      const eyebrow = overlay.querySelector(".realm-overlay__eyebrow");
-      if (eyebrow) {
-        eyebrow.textContent = `${activeRealm === "creative" ? "Creative" : "Dev"} · ${label}`;
-      }
+      setRealm(null);
+      const exploreEl = document.getElementById("explore");
+      if (exploreEl) exploreEl.scrollIntoView({ behavior: "smooth" });
     });
   });
 

@@ -249,20 +249,10 @@
   if (resetBtn) resetBtn.addEventListener("click", resetFilters);
   if (emptyResetBtn) emptyResetBtn.addEventListener("click", resetFilters);
 
-  const toastEl = document.getElementById("soon-toast");
-  let toastTimer = null;
-  document.querySelectorAll("[data-soon]").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      if (!toastEl) return;
-      const section = link.getAttribute("data-soon");
-      toastEl.textContent = `${meta.badge} \u00b7 ${section} is coming soon!`;
-      toastEl.hidden = false;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.hidden = true;
-      }, 2400);
-    });
+  // Wire Fun / News / Projects / Commissions navbar links to current realm
+  document.querySelectorAll("[data-realm-section]").forEach((link) => {
+    const sec = link.getAttribute("data-realm-section");
+    link.href = `realm.html?realm=${encodeURIComponent(realm)}&section=${encodeURIComponent(sec)}`;
   });
 
   const loadBlogs = async () => {

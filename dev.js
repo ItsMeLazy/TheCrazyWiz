@@ -438,16 +438,30 @@
       } else if (ov.type === "image") {
         const fig = document.createElement("div");
         fig.className = "overlay-image";
-        fig.innerHTML = `<img src="${escapeHtml(ov.url)}" alt="" />`;
+        fig.style.cursor = "grab";
+        fig.innerHTML = `<img src="${escapeHtml(ov.url)}" alt="" draggable="false" />`;
+        makeDraggable(item, fig, ov);
         item.appendChild(fig);
       }
+
+      item.addEventListener("pointerdown", () => {
+        overlayLayer
+          .querySelectorAll(".overlay-item.is-selected")
+          .forEach((el) => el.classList.remove("is-selected"));
+        item.classList.add("is-selected");
+      });
 
       overlayLayer.appendChild(item);
     });
   };
 
-  // Click-anywhere placement on the article canvas
+  // Click-anywhere placement on the article canvas (and deselect overlays on background click)
   editorCanvas.addEventListener("click", (event) => {
+    if (!event.target.closest(".overlay-item")) {
+      overlayLayer
+        .querySelectorAll(".overlay-item.is-selected")
+        .forEach((el) => el.classList.remove("is-selected"));
+    }
     if (activeTool === "select") return;
     if (event.target.closest(".overlay-item") || event.target.closest("button") || event.target.closest("select")) {
       return;
