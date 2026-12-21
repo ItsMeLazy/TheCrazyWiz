@@ -8,7 +8,9 @@
   const backTop = document.getElementById("back-to-blogs");
   const backBottom = document.getElementById("bottom-back-btn");
   const copyBtn = document.getElementById("copy-link-btn");
+  const canvasEl = document.getElementById("article-canvas");
   const shellEl = document.getElementById("article-shell");
+  const overlaysEl = document.getElementById("article-overlays");
   const missingEl = document.getElementById("article-missing");
   const badgeEl = document.getElementById("article-realm-badge");
   const titleEl = document.getElementById("article-title");
@@ -21,10 +23,30 @@
   const moreSection = document.getElementById("article-more");
   const moreGrid = document.getElementById("article-more-grid");
 
-  const renderProse = (body) => {
-    const blocks = Array.isArray(body)
-      ? body
-      : String(body || "")
+  const renderContent = (post) => {
+    if (Array.isArray(post.blocks) && post.blocks.length > 0) {
+      return post.blocks
+        .map((block) => {
+          if (block.type === "h2") {
+            return `<h2>${escapeHtml(block.text)}</h2>`;
+          }
+          if (block.type === "quote") {
+            return `<blockquote>${escapeHtml(block.text)}</blockquote>`;
+          }
+          if (block.type === "image" && block.url) {
+            const cap = block.caption
+              ? `<figcaption>${escapeHtml(block.caption)}</figcaption>`
+              : "";
+            return `<figure class="article-figure"><img src="${escapeHtml(block.url)}" alt="${escapeHtml(block.caption || "Blog diagram")}" loading="lazy" />${cap}</figure>`;
+          }
+          return `<p>${escapeHtml(block.text)}</p>`;
+        })
+        .join("");
+    }
+
+    const blocks = Array.isArray(post.body)
+      ? post.body
+      : String(post.body || "")
           .split(/\n\s*\n/)
           .map((b) => b.trim())
           .filter(Boolean);
@@ -42,14 +64,59 @@
       .join("");
   };
 
-  const estimateReadTime = (body) => {
-    const text = Array.isArray(body) ? body.join(" ") : String(body || "");
+  const renderOverlays = (overlays) => {
+    if (!overlaysEl) return;
+    overlaysEl.innerHTML = "";
+    if (!Array.isArray(overlays) || overlays.length === 0) return;
+
+    let commentNum = 0;
+    overlays.forEach((ov) => {
+      const item = document.createElement("div");
+      item.className = "live-overlay";
+      item.style.left = `${ov.x}%`;
+      item.style.top = `${Math.round(ov.y)}px`;
+      if (ov.type !== "comment") {
+        item.style.width = `${ov.width || 220}px`;
+      }
+
+      if (ov.type === "textbox" && ov.text) {
+        item.innerHTML = `<div class="live-textbox live-textbox--${escapeHtml(ov.style || "note")}">${escapeHtml(ov.text)}</div>`;
+      } else if (ov.type === "comment" && ov.text) {
+        commentNum += 1;
+        const wrap = document.createElement("div");
+        wrap.className = "live-comment";
+        wrap.innerHTML = `
+          <button type="button" class="live-comment__pin" title="Toggle comment">${commentNum}</button>
+          <div class="live-comment__bubble">${escapeHtml(ov.text)}</div>
+        `;
+        wrap.querySelector(".live-comment__pin").addEventListener("click", () => {
+          wrap.classList.toggle("is-collapsed");
+        });
+        item.appendChild(wrap);
+      } else if (ov.type === "image" && ov.url) {
+        item.innerHTML = `<div class="live-float-image"><img src="${escapeHtml(ov.url)}" alt="" loading="lazy" /></div>`;
+      } else {
+        return;
+      }
+
+      overlaysEl.appendChild(item);
+    });
+  };
+
+  const estimateReadTime = (post) => {
+    const text =
+      Array.isArray(post.blocks) && post.blocks.length > 0
+        ? post.blocks.map((b) => b.text || "").join(" ")
+        : Array.isArray(post.body)
+          ? post.body.join(" ")
+          : String(post.body || "");
     const words = text.trim().split(/\s+/).filter(Boolean).length;
     const mins = Math.max(1, Math.round(words / 180));
     return `${mins} min read`;
   };
 
   const showMissing = () => {
+    if (canvasEl) canvasEl.hidden = true;
     if (shellEl) shellEl.hidden = true;
     if (missingEl) missingEl.hidden = false;
   };
@@ -69,7 +136,7 @@
     if (titleEl) titleEl.textContent = post.title;
     if (subtitleEl) subtitleEl.textContent = post.desc || "";
     if (dateEl) dateEl.textContent = post.date || "";
-    if (readTimeEl) readTimeEl.textContent = estimateReadTime(post.body);
+    if (readTimeEl) readTimeEl.textContent = estimateReadTime(post);
 
     if (coverEl) {
       coverEl.innerHTML = renderVisual(post);
@@ -77,8 +144,10 @@
     }
 
     if (proseEl) {
-      proseEl.innerHTML = renderProse(post.body);
+      proseEl.innerHTML = renderContent(post);
     }
+
+    renderOverlays(post.overlays);
 
     if (tagsEl) {
       const tags = Array.isArray(post.tags) ? post.tags.slice(0, 3) : [];

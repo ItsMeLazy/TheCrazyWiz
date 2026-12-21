@@ -2,6 +2,7 @@
 Local development server mirroring Vercel static routes + /api/* endpoints
 (Used for local full-stack testing when Node/Vercel CLI isn't installed locally).
 """
+import base64
 import hashlib
 import hmac
 import http.cookies
@@ -163,6 +164,20 @@ class Handler(SimpleHTTPRequestHandler):
                 write_json(LOCAL_SUBS, subs)
             return self.send_json(200, {"ok": True, "alreadySubscribed": exists})
 
+        if path == "/api/upload":
+            if not self.is_authed():
+                return self.send_json(401, {"error": "Unauthorized"})
+            raw_b64 = re.sub(r"^data:[^;]+;base64,", "", str(body.get("dataBase64", "")))
+            if not raw_b64:
+                return self.send_json(400, {"error": "Missing image data."})
+            fname = re.sub(r"[^a-z0-9._-]+", "-", str(body.get("filename", "image.png")).lower()).strip("-")[:64] or "image.png"
+            safe_name = f"{int(time.time())}-{fname}"
+            up_dir = os.path.join(DATA_DIR, "uploads")
+            os.makedirs(up_dir, exist_ok=True)
+            with open(os.path.join(up_dir, safe_name), "wb") as f:
+                f.write(base64.b64decode(raw_b64))
+            return self.send_json(200, {"ok": True, "url": f"/data/uploads/{safe_name}"})
+
         if path == "/api/blogs":
             if not self.is_authed():
                 return self.send_json(401, {"error": "Unauthorized"})
@@ -173,8 +188,24 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(400, {"error": "Title and short description are required."})
             raw_tags = body.get("tags", "")
             tags = [t.strip() for t in (raw_tags if isinstance(raw_tags, list) else str(raw_tags).split(",")) if t.strip()][:3]
-            raw_body = body.get("body", "")
-            paragraphs = [p.strip() for p in re.split(r"\n\s*\n", str(raw_body)) if p.strip()] or [desc]
+            blocks = body.get("blocks") if isinstance(body.get("blocks"), list) else []
+            overlays = body.get("overlays") if isinstance(body.get("overlays"), list) else []
+            if blocks:
+                paragraphs = []
+                for b in blocks:
+                    t = b.get("type")
+                    txt = str(b.get("text", "")).strip()
+                    if t == "h2" and txt:
+                        paragraphs.append(f"## {txt}")
+                    elif t == "quote" and txt:
+                        paragraphs.append(f"> {txt}")
+                    elif t == "p" and txt:
+                        paragraphs.append(txt)
+                if not paragraphs:
+                    paragraphs = [desc]
+            else:
+                raw_body = body.get("body", "")
+                paragraphs = [p.strip() for p in re.split(r"\n\s*\n", str(raw_body)) if p.strip()] or [desc]
             date_in = str(body.get("date", "")).strip()
             try:
                 date_fmt = datetime.strptime(date_in, "%Y-%m-%d").strftime("%b %d, %Y") if date_in else datetime.now().strftime("%b %d, %Y")
@@ -193,6 +224,8 @@ class Handler(SimpleHTTPRequestHandler):
                 "motif": str(body.get("motif") or ("code" if realm == "dev" else "palette")),
                 "imageUrl": str(body.get("imageUrl", "")).strip(),
                 "body": paragraphs,
+                "blocks": blocks,
+                "overlays": overlays,
                 "createdAt": datetime.utcnow().isoformat() + "Z",
             }
             blogs = get_blogs()
@@ -200,6 +233,54 @@ class Handler(SimpleHTTPRequestHandler):
             write_json(LOCAL_BLOGS, blogs)
             return self.send_json(201, {"ok": True, "blog": new_post})
 
+        return self.send_json(404, {"error": "Not found"})
+
+    def do_PUT(self):
+        parsed = urlparse(self.path)
+        qs = parse_qs(parsed.query)
+        if parsed.path == "/api/blogs":
+            if not self.is_authed():
+                return self.send_json(401, {"error": "Unauthorized"})
+            post_id = qs.get("id", [""])[0]
+            body = self.read_body()
+            blogs = get_blogs()
+            idx = next((i for i, b in enumerate(blogs) if b.get("id") == post_id), -1)
+            if idx == -1:
+                return self.send_json(404, {"error": "Blog not found"})
+            realm = "dev" if body.get("realm") == "dev" else "creative"
+            title = str(body.get("title", "")).strip()
+            desc = str(body.get("desc", "")).strip()
+            raw_tags = body.get("tags", "")
+            tags = [t.strip() for t in (raw_tags if isinstance(raw_tags, list) else str(raw_tags).split(",")) if t.strip()][:3]
+            blocks = body.get("blocks") if isinstance(body.get("blocks"), list) else []
+            overlays = body.get("overlays") if isinstance(body.get("overlays"), list) else []
+            paragraphs = []
+            for b in blocks:
+                t = b.get("type")
+                txt = str(b.get("text", "")).strip()
+                if t == "h2" and txt:
+                    paragraphs.append(f"## {txt}")
+                elif t == "quote" and txt:
+                    paragraphs.append(f"> {txt}")
+                elif t == "p" and txt:
+                    paragraphs.append(txt)
+            if not paragraphs:
+                paragraphs = [desc]
+            blogs[idx].update({
+                "realm": realm,
+                "title": title,
+                "desc": desc,
+                "tags": tags or [realm.title()],
+                "date": str(body.get("date") or blogs[idx].get("date", "")),
+                "motif": str(body.get("motif") or blogs[idx].get("motif", "code")),
+                "imageUrl": str(body.get("imageUrl", "")).strip(),
+                "body": paragraphs,
+                "blocks": blocks,
+                "overlays": overlays,
+                "updatedAt": datetime.utcnow().isoformat() + "Z",
+            })
+            write_json(LOCAL_BLOGS, blogs)
+            return self.send_json(200, {"ok": True, "blog": blogs[idx]})
         return self.send_json(404, {"error": "Not found"})
 
     def do_DELETE(self):

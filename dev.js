@@ -1,6 +1,12 @@
 (() => {
+  const { makeThumb, escapeHtml } = window.CrazyWizBlogs;
+
+  // DOM References
   const loginPanel = document.getElementById("login-panel");
   const dashboard = document.getElementById("dashboard");
+  const studioTabs = document.getElementById("studio-tabs");
+  const realmToggle = document.getElementById("realm-toggle");
+  const publishBtn = document.getElementById("publish-btn");
   const logoutBtn = document.getElementById("logout-btn");
   const storageBadge = document.getElementById("storage-badge");
   const defaultPwHint = document.getElementById("default-pw-hint");
@@ -9,52 +15,668 @@
   const loginForm = document.getElementById("login-form");
   const loginPassword = document.getElementById("login-password");
   const loginStatus = document.getElementById("login-status");
-
-  const publishForm = document.getElementById("publish-form");
-  const publishBtn = document.getElementById("publish-btn");
   const publishStatus = document.getElementById("publish-status");
+
+  const editorCanvas = document.getElementById("editor-canvas");
+  const editorTitle = document.getElementById("editor-title");
+  const editorDesc = document.getElementById("editor-desc");
+  const editorDate = document.getElementById("editor-date");
+  const editorDatePreview = document.getElementById("editor-date-preview");
+  const editorReadTime = document.getElementById("editor-read-time");
+  const editorRealmBadge = document.getElementById("editor-realm-badge");
+  const editorCoverVisual = document.getElementById("editor-cover-visual");
+  const editorMotif = document.getElementById("editor-motif");
+  const coverClearBtn = document.getElementById("cover-clear-btn");
+  const editorBlocksEl = document.getElementById("editor-blocks");
+  const overlayLayer = document.getElementById("overlay-layer");
+  const placementHint = document.getElementById("placement-hint");
+  const placementHintText = document.getElementById("placement-hint-text");
+  const editingPill = document.getElementById("editing-pill");
+  const fileInput = document.getElementById("image-file-input");
+
+  const tagInputs = [
+    document.getElementById("tag-1"),
+    document.getElementById("tag-2"),
+    document.getElementById("tag-3"),
+  ];
 
   const blogsTbody = document.getElementById("admin-blogs-tbody");
   const blogsCount = document.getElementById("blogs-count");
   const subsTbody = document.getElementById("admin-subs-tbody");
   const subsCount = document.getElementById("subs-count");
 
+  // Studio State
+  let editingId = null;
+  let activeTool = "select"; // select | textbox | comment | float-image
+  let pendingUploadHandler = null;
+  let cachedBlogs = [];
   let cachedSubscribers = [];
 
-  const esc = (s) =>
-    String(s || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+  let state = {
+    realm: "dev",
+    motif: "code",
+    imageUrl: "",
+    blocks: [{ type: "p", text: "" }],
+    overlays: [],
+  };
 
+  // =========================================================================
+  // Helpers
+  // =========================================================================
+  const showToast = (html, isError = false) => {
+    publishStatus.innerHTML = html;
+    publishStatus.className = isError ? "studio-toast err" : "studio-toast";
+    publishStatus.hidden = false;
+  };
+
+  const setRealm = (realm) => {
+    state.realm = realm === "creative" ? "creative" : "dev";
+    document.body.setAttribute("data-realm", state.realm);
+    if (editorRealmBadge) {
+      editorRealmBadge.textContent =
+        state.realm === "creative" ? "Creative Realm" : "Dev Workshop";
+    }
+    document.querySelectorAll("[data-set-realm]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-set-realm") === state.realm);
+    });
+    renderCover();
+  };
+
+  const setTool = (tool) => {
+    activeTool = tool;
+    document.body.setAttribute("data-tool", tool);
+    document.querySelectorAll("[data-tool-pick]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-tool-pick") === tool);
+    });
+    const hints = {
+      textbox: "Click anywhere on the page (or on top of a flowchart) to place a textbox",
+      comment: "Click anywhere on the page or image to drop a numbered comment pin",
+      "float-image": "Click anywhere on the page to place a floating draggable image",
+    };
+    if (hints[tool]) {
+      placementHintText.textContent = hints[tool];
+      placementHint.hidden = false;
+    } else {
+      placementHint.hidden = true;
+    }
+  };
+
+  const switchTab = (tabName) => {
+    document.querySelectorAll(".studio-tab").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-tab") === tabName);
+    });
+    document.getElementById("tab-write").hidden = tabName !== "write";
+    document.getElementById("tab-posts").hidden = tabName !== "posts";
+    document.getElementById("tab-subscribers").hidden = tabName !== "subscribers";
+    if (tabName !== "write") setTool("select");
+  };
+
+  const updateReadTime = () => {
+    const words = state.blocks
+      .map((b) => b.text || "")
+      .join(" ")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean).length;
+    const mins = Math.max(1, Math.round(words / 180));
+    if (editorReadTime) editorReadTime.textContent = `${mins} min read`;
+  };
+
+  // =========================================================================
+  // Image Upload Helper (Uploads to Vercel Blob in prod or local data/uploads)
+  // =========================================================================
+  const uploadImageFile = async (file) => {
+    const dataBase64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    showToast(`Uploading ${escapeHtml(file.name)}...`);
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        filename: file.name,
+        contentType: file.type || "image/png",
+        dataBase64,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || "Image upload failed");
+    publishStatus.hidden = true;
+    return json.url;
+  };
+
+  const pickImageFile = (onUrl) => {
+    pendingUploadHandler = onUrl;
+    fileInput.value = "";
+    fileInput.click();
+  };
+
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file || !pendingUploadHandler) return;
+    const cb = pendingUploadHandler;
+    pendingUploadHandler = null;
+    try {
+      const url = await uploadImageFile(file);
+      cb(url);
+    } catch (err) {
+      showToast(err.message || "Could not upload image.", true);
+    }
+  });
+
+  // =========================================================================
+  // Render Cover
+  // =========================================================================
+  const renderCover = () => {
+    if (state.imageUrl) {
+      editorCoverVisual.innerHTML = `<img src="${escapeHtml(state.imageUrl)}" alt="Cover preview" />`;
+      coverClearBtn.hidden = false;
+    } else {
+      editorCoverVisual.innerHTML = makeThumb(state.realm, state.motif);
+      coverClearBtn.hidden = true;
+    }
+  };
+
+  // =========================================================================
+  // Render Inline Content Blocks
+  // =========================================================================
+  const renderBlocks = (focusIndex = -1) => {
+    editorBlocksEl.innerHTML = "";
+    state.blocks.forEach((block, index) => {
+      const wrap = document.createElement("div");
+      wrap.className = "editor-block";
+
+      // Block reorder / delete controls
+      const tools = document.createElement("div");
+      tools.className = "editor-block__tools";
+      tools.innerHTML = `
+        <button type="button" class="block-mini-btn" data-act="up" title="Move up">&uarr;</button>
+        <button type="button" class="block-mini-btn" data-act="down" title="Move down">&darr;</button>
+        <button type="button" class="block-mini-btn" data-act="del" title="Delete block">&times;</button>
+      `;
+      tools.querySelector('[data-act="up"]').addEventListener("click", () => {
+        if (index === 0) return;
+        const [item] = state.blocks.splice(index, 1);
+        state.blocks.splice(index - 1, 0, item);
+        renderBlocks();
+      });
+      tools.querySelector('[data-act="down"]').addEventListener("click", () => {
+        if (index >= state.blocks.length - 1) return;
+        const [item] = state.blocks.splice(index, 1);
+        state.blocks.splice(index + 1, 0, item);
+        renderBlocks();
+      });
+      tools.querySelector('[data-act="del"]').addEventListener("click", () => {
+        if (state.blocks.length === 1) {
+          state.blocks[0] = { type: "p", text: "" };
+        } else {
+          state.blocks.splice(index, 1);
+        }
+        renderBlocks();
+        updateReadTime();
+      });
+      wrap.appendChild(tools);
+
+      if (block.type === "image") {
+        const imgBox = document.createElement("div");
+        imgBox.className = "editor-block__image-wrap";
+        if (block.url) {
+          imgBox.innerHTML = `
+            <img src="${escapeHtml(block.url)}" alt="${escapeHtml(block.caption || "Diagram")}" />
+            <input type="text" class="editor-block__caption" value="${escapeHtml(block.caption || "")}" placeholder="Add a caption for this image or flowchart..." />
+          `;
+          imgBox.querySelector(".editor-block__caption").addEventListener("input", (e) => {
+            block.caption = e.target.value;
+          });
+        } else {
+          imgBox.innerHTML = `
+            <div class="editor-block__image-empty">
+              <span>Add a flowchart, diagram, or illustration</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                <button type="button" class="cover-ctrl-btn" data-img-upload>Upload Image</button>
+                <button type="button" class="cover-ctrl-btn" data-img-url>Paste Image URL</button>
+              </div>
+            </div>
+          `;
+          imgBox.querySelector("[data-img-upload]").addEventListener("click", () => {
+            pickImageFile((url) => {
+              block.url = url;
+              renderBlocks();
+            });
+          });
+          imgBox.querySelector("[data-img-url]").addEventListener("click", () => {
+            const url = prompt("Paste image URL (https://...):");
+            if (url && url.trim()) {
+              block.url = url.trim();
+              renderBlocks();
+            }
+          });
+        }
+        wrap.appendChild(imgBox);
+      } else {
+        const tag =
+          block.type === "h2" ? "h2" : block.type === "quote" ? "blockquote" : "p";
+        const el = document.createElement(tag);
+        el.className = `editable-field editor-block__${block.type}`;
+        el.contentEditable = "true";
+        el.textContent = block.text || "";
+        el.dataset.placeholder =
+          block.type === "h2"
+            ? "Section subheading..."
+            : block.type === "quote"
+              ? "Write a memorable pull quote..."
+              : "Write your story here... (Press Enter for a new paragraph)";
+
+        el.addEventListener("input", () => {
+          block.text = el.textContent;
+          updateReadTime();
+        });
+
+        el.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            state.blocks.splice(index + 1, 0, { type: "p", text: "" });
+            renderBlocks(index + 1);
+          } else if (
+            event.key === "Backspace" &&
+            !el.textContent.trim() &&
+            state.blocks.length > 1
+          ) {
+            event.preventDefault();
+            state.blocks.splice(index, 1);
+            renderBlocks(Math.max(0, index - 1));
+          }
+        });
+
+        wrap.appendChild(el);
+        if (index === focusIndex) {
+          setTimeout(() => el.focus(), 0);
+        }
+      }
+
+      editorBlocksEl.appendChild(wrap);
+    });
+    updateReadTime();
+  };
+
+  // =========================================================================
+  // Render Freeform Click-Anywhere Overlays (Textboxes, Comments, Images)
+  // =========================================================================
+  const makeDraggable = (itemEl, handleEl, overlay) => {
+    handleEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      itemEl.classList.add("is-dragging");
+      const canvasRect = editorCanvas.getBoundingClientRect();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origX = overlay.x;
+      const origY = overlay.y;
+
+      const onMove = (ev) => {
+        const dxPct = ((ev.clientX - startX) / canvasRect.width) * 100;
+        const dyPx = ev.clientY - startY;
+        overlay.x = Math.max(0, Math.min(92, origX + dxPct));
+        overlay.y = Math.max(10, origY + dyPx);
+        itemEl.style.left = `${overlay.x.toFixed(2)}%`;
+        itemEl.style.top = `${Math.round(overlay.y)}px`;
+      };
+
+      const onUp = () => {
+        itemEl.classList.remove("is-dragging");
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    });
+  };
+
+  const renderOverlays = (focusOverlayId = null) => {
+    overlayLayer.innerHTML = "";
+    let commentNum = 0;
+
+    state.overlays.forEach((ov, idx) => {
+      const item = document.createElement("div");
+      item.className = "overlay-item";
+      item.style.left = `${ov.x}%`;
+      item.style.top = `${Math.round(ov.y)}px`;
+      if (ov.type !== "comment") {
+        item.style.width = `${ov.width || 220}px`;
+      }
+
+      const bar = document.createElement("div");
+      bar.className = "overlay-item__bar";
+      bar.innerHTML = `
+        <span class="overlay-drag-handle" title="Drag to move">&#x2630; Move</span>
+        ${
+          ov.type === "textbox"
+            ? `<button type="button" class="overlay-bar-btn" data-act="style">Style</button>`
+            : ""
+        }
+        ${
+          ov.type !== "comment"
+            ? `<button type="button" class="overlay-bar-btn" data-act="narrow">-</button>
+               <button type="button" class="overlay-bar-btn" data-act="widen">+</button>`
+            : ""
+        }
+        <button type="button" class="overlay-bar-btn overlay-bar-btn--del" data-act="del">&times;</button>
+      `;
+
+      const handle = bar.querySelector(".overlay-drag-handle");
+      makeDraggable(item, handle, ov);
+
+      bar.querySelector('[data-act="del"]').addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.overlays.splice(idx, 1);
+        renderOverlays();
+      });
+
+      const styleBtn = bar.querySelector('[data-act="style"]');
+      if (styleBtn) {
+        styleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const order = ["note", "accent", "clean"];
+          ov.style = order[(order.indexOf(ov.style || "note") + 1) % order.length];
+          renderOverlays();
+        });
+      }
+
+      const narrowBtn = bar.querySelector('[data-act="narrow"]');
+      const widenBtn = bar.querySelector('[data-act="widen"]');
+      if (narrowBtn && widenBtn) {
+        narrowBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          ov.width = Math.max(130, (ov.width || 220) - 36);
+          item.style.width = `${ov.width}px`;
+        });
+        widenBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          ov.width = Math.min(520, (ov.width || 220) + 36);
+          item.style.width = `${ov.width}px`;
+        });
+      }
+
+      item.appendChild(bar);
+
+      if (ov.type === "textbox") {
+        const box = document.createElement("div");
+        box.className = `overlay-textbox overlay-textbox--${ov.style || "note"}`;
+        box.contentEditable = "true";
+        box.textContent = ov.text || "";
+        box.addEventListener("input", () => {
+          ov.text = box.textContent;
+        });
+        item.appendChild(box);
+        if (ov.id === focusOverlayId) setTimeout(() => box.focus(), 0);
+      } else if (ov.type === "comment") {
+        commentNum += 1;
+        const commentWrap = document.createElement("div");
+        commentWrap.className = "overlay-comment";
+        const pin = document.createElement("span");
+        pin.className = "overlay-comment__pin";
+        pin.textContent = String(commentNum);
+        makeDraggable(item, pin, ov);
+
+        const bubble = document.createElement("div");
+        bubble.className = "overlay-comment__bubble";
+        bubble.contentEditable = "true";
+        bubble.textContent = ov.text || "";
+        bubble.addEventListener("input", () => {
+          ov.text = bubble.textContent;
+        });
+
+        commentWrap.appendChild(pin);
+        commentWrap.appendChild(bubble);
+        item.appendChild(commentWrap);
+        if (ov.id === focusOverlayId) setTimeout(() => bubble.focus(), 0);
+      } else if (ov.type === "image") {
+        const fig = document.createElement("div");
+        fig.className = "overlay-image";
+        fig.innerHTML = `<img src="${escapeHtml(ov.url)}" alt="" />`;
+        item.appendChild(fig);
+      }
+
+      overlayLayer.appendChild(item);
+    });
+  };
+
+  // Click-anywhere placement on the article canvas
+  editorCanvas.addEventListener("click", (event) => {
+    if (activeTool === "select") return;
+    if (event.target.closest(".overlay-item") || event.target.closest("button") || event.target.closest("select")) {
+      return;
+    }
+
+    const rect = editorCanvas.getBoundingClientRect();
+    const xPct = Math.max(2, Math.min(82, ((event.clientX - rect.left) / rect.width) * 100));
+    const yPx = Math.max(16, event.clientY - rect.top);
+    const id = `ov_${Date.now().toString(36)}`;
+
+    if (activeTool === "textbox") {
+      state.overlays.push({
+        id,
+        type: "textbox",
+        x: Number(xPct.toFixed(2)),
+        y: Math.round(yPx),
+        width: 220,
+        style: "note",
+        text: "",
+      });
+      setTool("select");
+      renderOverlays(id);
+    } else if (activeTool === "comment") {
+      state.overlays.push({
+        id,
+        type: "comment",
+        x: Number(xPct.toFixed(2)),
+        y: Math.round(yPx),
+        width: 230,
+        text: "",
+      });
+      setTool("select");
+      renderOverlays(id);
+    } else if (activeTool === "float-image") {
+      setTool("select");
+      pickImageFile((url) => {
+        state.overlays.push({
+          id,
+          type: "image",
+          x: Number(xPct.toFixed(2)),
+          y: Math.round(yPx),
+          width: 240,
+          url,
+        });
+        renderOverlays();
+      });
+    }
+  });
+
+  // Drag-and-drop image files straight onto the blog page!
+  editorCanvas.addEventListener("dragover", (e) => e.preventDefault());
+  editorCanvas.addEventListener("drop", async (e) => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file || !file.type.startsWith("image/")) return;
+    e.preventDefault();
+    try {
+      const url = await uploadImageFile(file);
+      state.blocks.push({ type: "image", url, caption: "" });
+      renderBlocks();
+    } catch (err) {
+      showToast(err.message || "Drop upload failed.", true);
+    }
+  });
+
+  // =========================================================================
+  // Draft Reset & Load Existing Post Into Editor
+  // =========================================================================
+  const resetDraft = () => {
+    editingId = null;
+    editingPill.hidden = true;
+    publishBtn.textContent = "Publish";
+    editorTitle.textContent = "";
+    editorDesc.textContent = "";
+    editorDate.value = "";
+    editorDatePreview.textContent = "Today";
+    tagInputs.forEach((inp) => (inp.value = ""));
+    state = {
+      realm: state.realm,
+      motif: state.realm === "dev" ? "code" : "palette",
+      imageUrl: "",
+      blocks: [{ type: "p", text: "" }],
+      overlays: [],
+    };
+    editorMotif.value = state.motif;
+    renderCover();
+    renderBlocks();
+    renderOverlays();
+  };
+
+  const loadPostIntoEditor = (post) => {
+    editingId = post.id;
+    editingPill.hidden = false;
+    publishBtn.textContent = "Update Post";
+    setRealm(post.realm || "dev");
+
+    editorTitle.textContent = post.title || "";
+    editorDesc.textContent = post.desc || "";
+    editorDate.value = "";
+    editorDatePreview.textContent = post.date || "Today";
+    state.motif = post.motif || (post.realm === "dev" ? "code" : "palette");
+    state.imageUrl = post.imageUrl || "";
+    editorMotif.value = state.motif;
+
+    const tags = post.tags || [];
+    tagInputs.forEach((inp, i) => (inp.value = tags[i] || ""));
+
+    if (Array.isArray(post.blocks) && post.blocks.length > 0) {
+      state.blocks = post.blocks.map((b) => ({ ...b }));
+    } else {
+      const raw = Array.isArray(post.body) ? post.body : [];
+      state.blocks = raw.length
+        ? raw.map((line) => {
+            if (line.startsWith("## ")) return { type: "h2", text: line.slice(3) };
+            if (line.startsWith("> ")) return { type: "quote", text: line.slice(2) };
+            return { type: "p", text: line };
+          })
+        : [{ type: "p", text: "" }];
+    }
+
+    state.overlays = Array.isArray(post.overlays)
+      ? post.overlays.map((o) => ({ ...o }))
+      : [];
+
+    renderCover();
+    renderBlocks();
+    renderOverlays();
+    switchTab("write");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // =========================================================================
+  // Publish / Update Post
+  // =========================================================================
+  const publishPost = async () => {
+    const title = editorTitle.textContent.trim();
+    const desc = editorDesc.textContent.trim();
+
+    if (!title) {
+      showToast("Please add a title before publishing.", true);
+      editorTitle.focus();
+      return;
+    }
+    if (!desc) {
+      showToast("Please add a short 1-2 line description below the title.", true);
+      editorDesc.focus();
+      return;
+    }
+
+    const tags = tagInputs.map((i) => i.value.trim()).filter(Boolean);
+    const payload = {
+      realm: state.realm,
+      title,
+      desc,
+      tags,
+      date: editorDate.value || (editingId ? editorDatePreview.textContent : ""),
+      motif: state.motif,
+      imageUrl: state.imageUrl,
+      blocks: state.blocks,
+      overlays: state.overlays.filter((o) => o.type === "image" || (o.text && o.text.trim())),
+    };
+
+    publishBtn.disabled = true;
+    publishBtn.textContent = editingId ? "Saving..." : "Publishing...";
+
+    try {
+      const url = editingId
+        ? `/api/blogs?id=${encodeURIComponent(editingId)}`
+        : "/api/blogs";
+      const res = await fetch(url, {
+        method: editingId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not save blog.");
+
+      const liveHref = `blog.html?id=${encodeURIComponent(data.blog.id)}&realm=${encodeURIComponent(data.blog.realm)}`;
+      showToast(
+        `<span>${editingId ? "Updated!" : "Published!"} Your post is live.</span> <a href="${liveHref}" target="_blank">View live article &rarr;</a>`
+      );
+      if (!editingId) resetDraft();
+      await loadBlogs();
+    } catch (err) {
+      showToast(err.message || "Error publishing post.", true);
+    } finally {
+      publishBtn.disabled = false;
+      publishBtn.textContent = editingId ? "Update Post" : "Publish";
+    }
+  };
+
+  // =========================================================================
+  // Load Blogs & Subscribers Tables
+  // =========================================================================
   const loadBlogs = async () => {
     const res = await fetch("/api/blogs");
     if (!res.ok) return;
     const { blogs = [] } = await res.json();
+    cachedBlogs = blogs;
     blogsCount.textContent = String(blogs.length);
 
     blogsTbody.innerHTML = blogs
       .map(
         (b) => `
         <tr>
-          <td><span class="tag">${esc(b.realm)}</span></td>
-          <td><a href="blog.html?id=${encodeURIComponent(b.id)}&realm=${encodeURIComponent(b.realm)}" target="_blank">${esc(b.title)}</a></td>
-          <td>${(b.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</td>
-          <td>${esc(b.date)}</td>
-          <td><button type="button" class="danger" data-delete-id="${esc(b.id)}">Delete</button></td>
+          <td><span class="pill-tag">${escapeHtml(b.realm)}</span></td>
+          <td><a href="blog.html?id=${encodeURIComponent(b.id)}&realm=${encodeURIComponent(b.realm)}" target="_blank">${escapeHtml(b.title)}</a></td>
+          <td>${(b.tags || []).map((t) => `<span class="pill-tag">${escapeHtml(t)}</span>`).join("")}</td>
+          <td>${escapeHtml(b.date)}</td>
+          <td>
+            <button type="button" class="row-btn" data-edit-id="${escapeHtml(b.id)}">Edit</button>
+            <button type="button" class="row-btn row-btn--danger" data-delete-id="${escapeHtml(b.id)}">Delete</button>
+          </td>
         </tr>
       `
       )
       .join("");
 
+    blogsTbody.querySelectorAll("[data-edit-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const post = cachedBlogs.find((p) => p.id === btn.getAttribute("data-edit-id"));
+        if (post) loadPostIntoEditor(post);
+      });
+    });
+
     blogsTbody.querySelectorAll("[data-delete-id]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-delete-id");
         if (!confirm("Delete this blog post?")) return;
-        const delRes = await fetch(`/api/blogs?id=${encodeURIComponent(id)}`, {
-          method: "DELETE",
-        });
+        const delRes = await fetch(`/api/blogs?id=${encodeURIComponent(id)}`, { method: "DELETE" });
         if (delRes.ok) loadBlogs();
       });
     });
@@ -68,7 +690,7 @@
     subsCount.textContent = String(subscribers.length);
 
     if (subscribers.length === 0) {
-      subsTbody.innerHTML = `<tr><td colspan="3" style="color:#8b9bb0;">No newsletter registrations yet.</td></tr>`;
+      subsTbody.innerHTML = `<tr><td colspan="3" style="color:#5d7280;">No newsletter registrations yet.</td></tr>`;
       return;
     }
 
@@ -76,24 +698,36 @@
       .map(
         (s) => `
         <tr>
-          <td>${esc(s.email)}</td>
-          <td><span class="tag">${esc(s.source || "hero")}</span></td>
-          <td>${esc(new Date(s.createdAt).toLocaleString())}</td>
+          <td>${escapeHtml(s.email)}</td>
+          <td><span class="pill-tag">${escapeHtml(s.source || "hero")}</span></td>
+          <td>${escapeHtml(new Date(s.createdAt).toLocaleString())}</td>
         </tr>
       `
       )
       .join("");
   };
 
+  // =========================================================================
+  // Auth & Initialization
+  // =========================================================================
   const showDashboard = async () => {
     loginPanel.hidden = true;
     dashboard.hidden = false;
+    studioTabs.hidden = false;
+    realmToggle.hidden = false;
+    publishBtn.hidden = false;
     logoutBtn.hidden = false;
+    renderCover();
+    renderBlocks();
+    renderOverlays();
     await Promise.all([loadBlogs(), loadSubscribers()]);
   };
 
   const showLogin = () => {
     dashboard.hidden = true;
+    studioTabs.hidden = true;
+    realmToggle.hidden = true;
+    publishBtn.hidden = true;
     logoutBtn.hidden = true;
     loginPanel.hidden = false;
   };
@@ -102,38 +736,32 @@
     try {
       const res = await fetch("/api/auth/me");
       const data = await res.json();
-      if (storageBadge) storageBadge.textContent = `Storage: ${data.storageMode || "unknown"}`;
+      if (storageBadge) storageBadge.textContent = `storage: ${data.storageMode || "unknown"}`;
       if (defaultPwHint) defaultPwHint.hidden = !data.usingDefaultPassword;
       if (ephemeralWarning) ephemeralWarning.hidden = data.storageMode !== "ephemeral";
-
-      if (data.authenticated) {
-        await showDashboard();
-      } else {
-        showLogin();
-      }
+      if (data.authenticated) await showDashboard();
+      else showLogin();
     } catch {
-      if (storageBadge) storageBadge.textContent = "Storage: API unreachable";
+      if (storageBadge) storageBadge.textContent = "API offline";
       showLogin();
     }
   };
 
-  loginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    loginStatus.className = "status";
-    loginStatus.textContent = "Signing in...";
-
+  // Wire UI Events
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loginStatus.className = "studio-status";
+    loginStatus.textContent = "Unlocking...";
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password: loginPassword.value }),
     });
-
     if (!res.ok) {
-      loginStatus.className = "status err";
+      loginStatus.className = "studio-status err";
       loginStatus.textContent = "Invalid password.";
       return;
     }
-
     loginPassword.value = "";
     loginStatus.textContent = "";
     await showDashboard();
@@ -144,44 +772,75 @@
     showLogin();
   });
 
-  publishForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    publishBtn.disabled = true;
-    publishStatus.className = "status";
-    publishStatus.textContent = "Publishing...";
+  document.querySelectorAll(".studio-tab").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+  });
 
-    const payload = {
-      realm: document.getElementById("blog-realm").value,
-      date: document.getElementById("blog-date").value,
-      title: document.getElementById("blog-title").value.trim(),
-      desc: document.getElementById("blog-desc").value.trim(),
-      tags: document.getElementById("blog-tags").value,
-      motif: document.getElementById("blog-motif").value,
-      imageUrl: document.getElementById("blog-image").value.trim(),
-      body: document.getElementById("blog-body").value,
-    };
+  document.querySelectorAll("[data-set-realm]").forEach((btn) => {
+    btn.addEventListener("click", () => setRealm(btn.getAttribute("data-set-realm")));
+  });
 
-    try {
-      const res = await fetch("/api/blogs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to publish");
+  document.querySelectorAll("[data-tool-pick]").forEach((btn) => {
+    btn.addEventListener("click", () => setTool(btn.getAttribute("data-tool-pick")));
+  });
 
-      publishForm.reset();
-      publishStatus.className = "status ok";
-      publishStatus.innerHTML = `Published! <a href="blog.html?id=${encodeURIComponent(data.blog.id)}&realm=${encodeURIComponent(data.blog.realm)}" target="_blank">Open article &rarr;</a>`;
-      await loadBlogs();
-    } catch (err) {
-      publishStatus.className = "status err";
-      publishStatus.textContent = err.message || "Error publishing blog.";
-    } finally {
-      publishBtn.disabled = false;
+  document.getElementById("cancel-tool-btn").addEventListener("click", () => setTool("select"));
+
+  document.querySelectorAll("[data-add-block]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const type = btn.getAttribute("data-add-block");
+      if (type === "image") {
+        state.blocks.push({ type: "image", url: "", caption: "" });
+        renderBlocks();
+      } else {
+        state.blocks.push({ type, text: "" });
+        renderBlocks(state.blocks.length - 1);
+      }
+    });
+  });
+
+  document.getElementById("cover-upload-btn").addEventListener("click", () => {
+    pickImageFile((url) => {
+      state.imageUrl = url;
+      renderCover();
+    });
+  });
+
+  document.getElementById("cover-url-btn").addEventListener("click", () => {
+    const url = prompt("Paste cover image URL (https://...):");
+    if (url && url.trim()) {
+      state.imageUrl = url.trim();
+      renderCover();
     }
   });
 
+  coverClearBtn.addEventListener("click", () => {
+    state.imageUrl = "";
+    renderCover();
+  });
+
+  editorMotif.addEventListener("change", () => {
+    state.motif = editorMotif.value;
+    renderCover();
+  });
+
+  editorDate.addEventListener("change", () => {
+    if (!editorDate.value) {
+      editorDatePreview.textContent = "Today";
+      return;
+    }
+    const d = new Date(`${editorDate.value}T00:00:00`);
+    editorDatePreview.textContent = Number.isNaN(d.getTime())
+      ? editorDate.value
+      : d.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+  });
+
+  publishBtn.addEventListener("click", publishPost);
+  document.getElementById("new-draft-btn").addEventListener("click", resetDraft);
+  document.getElementById("start-write-btn").addEventListener("click", () => {
+    resetDraft();
+    switchTab("write");
+  });
   document.getElementById("refresh-blogs-btn").addEventListener("click", loadBlogs);
   document.getElementById("refresh-subs-btn").addEventListener("click", loadSubscribers);
   document.getElementById("copy-subs-btn").addEventListener("click", async (e) => {
@@ -189,9 +848,11 @@
     if (!emails) return;
     await navigator.clipboard.writeText(emails);
     e.target.textContent = "Copied!";
-    setTimeout(() => {
-      e.target.textContent = "Copy All Emails";
-    }, 1500);
+    setTimeout(() => (e.target.textContent = "Copy All Emails"), 1500);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && activeTool !== "select") setTool("select");
   });
 
   checkSession();

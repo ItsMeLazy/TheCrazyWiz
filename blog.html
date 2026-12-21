@@ -36,7 +36,8 @@
 
   <!-- Isolated Medium-Style Editorial Reading Space -->
   <main class="article-main" id="article-main">
-    <article class="article-shell" id="article-shell">
+    <div class="article-canvas" id="article-canvas">
+      <article class="article-shell" id="article-shell">
       <header class="article-header">
         <span class="article-realm-badge" id="article-realm-badge">Creative Realm</span>
         <h1 class="article-title" id="article-title">Loading article...</h1>
@@ -76,7 +77,11 @@
           &larr; Back to all Blogs
         </a>
       </div>
-    </article>
+      </article>
+
+      <!-- Freeform Annotations, Textboxes & Floating Images Placed in Studio -->
+      <div class="article-overlays" id="article-overlays" aria-label="Author notes and annotations"></div>
+    </div>
 
     <!-- Not Found Fallback -->
     <section class="article-missing" id="article-missing" hidden>

@@ -4,4 +4,5 @@ node_modules/
 .env.local
 data/blogs.json
 data/subscribers.json
+data/uploads/
 __pycache__/

@@ -26,6 +26,99 @@ function formatDate(dateStr) {
   });
 }
 
+function sanitizeBlocks(rawBlocks) {
+  if (!Array.isArray(rawBlocks)) return [];
+  const allowed = new Set(["p", "h2", "quote", "image", "divider"]);
+  return rawBlocks
+    .filter((b) => b && allowed.has(b.type))
+    .map((b) => {
+      if (b.type === "image") {
+        return {
+          type: "image",
+          url: String(b.url || "").trim(),
+          caption: String(b.caption || "").trim(),
+        };
+      }
+      if (b.type === "divider") return { type: "divider" };
+      return {
+        type: b.type,
+        text: String(b.text || "").trim(),
+      };
+    })
+    .filter((b) => b.type === "divider" || b.text || b.url);
+}
+
+function sanitizeOverlays(rawOverlays) {
+  if (!Array.isArray(rawOverlays)) return [];
+  const allowed = new Set(["textbox", "comment", "image"]);
+  return rawOverlays
+    .filter((o) => o && allowed.has(o.type))
+    .map((o, i) => ({
+      id: String(o.id || `ov_${i + 1}`),
+      type: o.type,
+      x: Math.max(0, Math.min(96, Number(o.x) || 10)),
+      y: Math.max(0, Number(o.y) || 20),
+      width: Math.max(120, Math.min(540, Number(o.width) || 220)),
+      style: String(o.style || "note"),
+      text: String(o.text || ""),
+      url: String(o.url || "").trim(),
+      caption: String(o.caption || "").trim(),
+    }));
+}
+
+function buildPostFields(body) {
+  const realm = body.realm === "dev" ? "dev" : "creative";
+  const title = String(body.title || "").trim();
+  const desc = String(body.desc || "").trim();
+
+  const tags = Array.isArray(body.tags)
+    ? body.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 3)
+    : String(body.tags || "")
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .slice(0, 3);
+
+  const blocks = sanitizeBlocks(body.blocks);
+  const overlays = sanitizeOverlays(body.overlays);
+
+  let paragraphs = [];
+  if (blocks.length > 0) {
+    paragraphs = blocks
+      .filter((b) => b.type !== "image" && b.type !== "divider" && b.text)
+      .map((b) => {
+        if (b.type === "h2") return `## ${b.text}`;
+        if (b.type === "quote") return `> ${b.text}`;
+        return b.text;
+      });
+  } else {
+    const rawBody = body.body;
+    paragraphs = Array.isArray(rawBody)
+      ? rawBody.map((p) => String(p).trim()).filter(Boolean)
+      : String(rawBody || "")
+          .split(/\n\s*\n/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+  }
+
+  if (paragraphs.length === 0 && desc) {
+    paragraphs.push(desc);
+  }
+
+  return {
+    realm,
+    title,
+    desc,
+    tags: tags.length ? tags : [realm === "dev" ? "Dev" : "Creative"],
+    date: formatDate(body.date),
+    motif: String(body.motif || (realm === "dev" ? "code" : "palette")),
+    imageUrl: String(body.imageUrl || "").trim(),
+    body: paragraphs,
+    blocks,
+    overlays,
+  };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
     const blogs = await getBlogs();
@@ -50,49 +143,21 @@ module.exports = async function handler(req, res) {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-    const realm = body.realm === "dev" ? "dev" : "creative";
-    const title = String(body.title || "").trim();
-    const desc = String(body.desc || "").trim();
-    const rawBody = body.body;
+    const body =
+      typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+    const fields = buildPostFields(body);
 
-    if (!title || !desc) {
+    if (!fields.title || !fields.desc) {
       return res.status(400).json({ error: "Title and short description are required." });
     }
 
-    const tags = Array.isArray(body.tags)
-      ? body.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 3)
-      : String(body.tags || "")
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean)
-          .slice(0, 3);
-
-    const paragraphs = Array.isArray(rawBody)
-      ? rawBody.map((p) => String(p).trim()).filter(Boolean)
-      : String(rawBody || "")
-          .split(/\n\s*\n/)
-          .map((p) => p.trim())
-          .filter(Boolean);
-
-    if (paragraphs.length === 0) {
-      paragraphs.push(desc);
-    }
-
     const blogs = await getBlogs();
-    const baseSlug = slugify(title) || "post";
-    const id = `${realm[0]}-${baseSlug}-${Date.now().toString(36).slice(-4)}`;
+    const baseSlug = slugify(fields.title) || "post";
+    const id = `${fields.realm[0]}-${baseSlug}-${Date.now().toString(36).slice(-4)}`;
 
     const newPost = {
       id,
-      realm,
-      title,
-      desc,
-      tags: tags.length ? tags : [realm === "dev" ? "Dev" : "Creative"],
-      date: formatDate(body.date),
-      motif: String(body.motif || (realm === "dev" ? "code" : "palette")),
-      imageUrl: String(body.imageUrl || "").trim(),
-      body: paragraphs,
+      ...fields,
       createdAt: new Date().toISOString(),
     };
 
@@ -100,6 +165,37 @@ module.exports = async function handler(req, res) {
     await saveBlogs(blogs);
 
     return res.status(201).json({ ok: true, blog: newPost });
+  }
+
+  if (req.method === "PUT") {
+    if (!isAuthenticated(req)) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const id = (req.query && req.query.id) || "";
+    if (!id) return res.status(400).json({ error: "Missing blog id" });
+
+    const body =
+      typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+    const fields = buildPostFields(body);
+
+    if (!fields.title || !fields.desc) {
+      return res.status(400).json({ error: "Title and short description are required." });
+    }
+
+    const blogs = await getBlogs();
+    const idx = blogs.findIndex((b) => b.id === id);
+    if (idx === -1) return res.status(404).json({ error: "Blog not found" });
+
+    blogs[idx] = {
+      ...blogs[idx],
+      ...fields,
+      id,
+      updatedAt: new Date().toISOString(),
+    };
+
+    await saveBlogs(blogs);
+    return res.status(200).json({ ok: true, blog: blogs[idx] });
   }
 
   if (req.method === "DELETE") {
@@ -119,6 +215,6 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  res.setHeader("Allow", "GET, POST, DELETE");
+  res.setHeader("Allow", "GET, POST, PUT, DELETE");
   return res.status(405).json({ error: "Method not allowed" });
 };
