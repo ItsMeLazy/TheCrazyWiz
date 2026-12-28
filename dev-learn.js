@@ -2,6 +2,10 @@
 window.CrazyWizLearnAdmin = (() => {
   const { makeThumb, escapeHtml } = window.CrazyWizBlogs;
   const { sanitizeRichHtml } = window.CrazyWizRich;
+  const hist = () => window.CrazyWizStudioHistory;
+  const commitLearn = () => hist() && hist().commit("learn");
+  const scheduleLearn = () => hist() && hist().schedule("learn");
+  const resetLearn = () => hist() && hist().reset("learn");
 
   const CODE_LANGS = [
     ["javascript", "JavaScript"],
@@ -237,17 +241,20 @@ window.CrazyWizLearnAdmin = (() => {
         const [item] = ownerNode.blocks.splice(index, 1);
         ownerNode.blocks.splice(index - 1, 0, item);
         renderEditableBlocksInto(container, ownerNode);
+        commitLearn();
       });
       tools.querySelector('[data-act="down"]').addEventListener("click", () => {
         if (index >= ownerNode.blocks.length - 1) return;
         const [item] = ownerNode.blocks.splice(index, 1);
         ownerNode.blocks.splice(index + 1, 0, item);
         renderEditableBlocksInto(container, ownerNode);
+        commitLearn();
       });
       tools.querySelector('[data-act="del"]').addEventListener("click", () => {
         if (ownerNode.blocks.length === 1) ownerNode.blocks[0] = { type: "p", text: "", html: "" };
         else ownerNode.blocks.splice(index, 1);
         renderEditableBlocksInto(container, ownerNode);
+        commitLearn();
       });
       wrap.appendChild(tools);
 
@@ -261,6 +268,7 @@ window.CrazyWizLearnAdmin = (() => {
           `;
           imgBox.querySelector(".editor-block__caption").addEventListener("input", (e) => {
             block.caption = e.target.value;
+            scheduleLearn();
           });
         } else {
           imgBox.innerHTML = `
@@ -276,6 +284,7 @@ window.CrazyWizLearnAdmin = (() => {
             pickMedia("image/*", (url) => {
               block.url = url;
               renderEditableBlocksInto(container, ownerNode);
+              commitLearn();
             });
           });
           imgBox.querySelector("[data-url]").addEventListener("click", () => {
@@ -283,6 +292,7 @@ window.CrazyWizLearnAdmin = (() => {
             if (u && u.trim()) {
               block.url = u.trim();
               renderEditableBlocksInto(container, ownerNode);
+              commitLearn();
             }
           });
         }
@@ -321,10 +331,12 @@ window.CrazyWizLearnAdmin = (() => {
         langSel.addEventListener("change", () => {
           block.lang = langSel.value;
           syncHighlight();
+          commitLearn();
         });
         ta.addEventListener("input", () => {
           block.code = ta.value;
           syncHighlight();
+          scheduleLearn();
         });
         copyBtn.addEventListener("click", async () => {
           await navigator.clipboard.writeText(block.code || "");
@@ -347,6 +359,7 @@ window.CrazyWizLearnAdmin = (() => {
         bodyEl.addEventListener("input", () => {
           block.text = bodyEl.textContent;
           block.html = sanitizeRichHtml(bodyEl.innerHTML);
+          scheduleLearn();
         });
         box.appendChild(bodyEl);
         wrap.appendChild(box);
@@ -377,17 +390,22 @@ window.CrazyWizLearnAdmin = (() => {
         el.addEventListener("input", () => {
           block.text = el.textContent;
           block.html = sanitizeRichHtml(el.innerHTML);
+          scheduleLearn();
         });
 
         el.addEventListener("keydown", (e) => {
           if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
+            commitLearn();
             ownerNode.blocks.splice(index + 1, 0, { type: "p", text: "", html: "" });
             renderEditableBlocksInto(container, ownerNode, index + 1);
+            commitLearn();
           } else if (e.key === "Backspace" && !el.textContent.trim() && ownerNode.blocks.length > 1) {
             e.preventDefault();
+            commitLearn();
             ownerNode.blocks.splice(index, 1);
             renderEditableBlocksInto(container, ownerNode, Math.max(0, index - 1));
+            commitLearn();
           }
         });
 
@@ -423,6 +441,7 @@ window.CrazyWizLearnAdmin = (() => {
         </div>
       `;
       head.querySelector("[data-sub-add-child]").addEventListener("click", () => {
+        commitLearn();
         if (!Array.isArray(sub.subchapters)) sub.subchapters = [];
         const childNums = [...nums, sub.subchapters.length + 1];
         const childAnchor = `edit-sec-${childNums.join("-")}`;
@@ -435,10 +454,13 @@ window.CrazyWizLearnAdmin = (() => {
         });
         activeSidebarKey = childAnchor;
         renderChapterPage(childAnchor, true);
+        commitLearn();
       });
       head.querySelector("[data-sub-del]").addEventListener("click", () => {
+        commitLearn();
         list.splice(idx, 1);
         renderChapterPage();
+        commitLearn();
       });
       card.appendChild(head);
 
@@ -451,6 +473,7 @@ window.CrazyWizLearnAdmin = (() => {
       heading.addEventListener("input", () => {
         sub.title = heading.textContent;
         renderSidebarTree();
+        scheduleLearn();
       });
       card.appendChild(heading);
 
@@ -472,18 +495,21 @@ window.CrazyWizLearnAdmin = (() => {
       vInp.addEventListener("input", () => {
         sub.videoUrl = vInp.value.trim();
         renderVideoInto(vPrev, vClr, sub.videoUrl);
+        scheduleLearn();
       });
       vidBox.querySelector("[data-v-up]").addEventListener("click", () => {
         pickMedia("video/mp4,video/webm", (url) => {
           sub.videoUrl = url;
           vInp.value = url;
           renderVideoInto(vPrev, vClr, url);
+          commitLearn();
         });
       });
       vClr.addEventListener("click", () => {
         sub.videoUrl = "";
         vInp.value = "";
         renderVideoInto(vPrev, vClr, "");
+        commitLearn();
       });
       card.appendChild(vidBox);
 
@@ -506,6 +532,7 @@ window.CrazyWizLearnAdmin = (() => {
       `;
       addStrip.querySelectorAll("[data-t]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          commitLearn();
           const t = btn.getAttribute("data-t");
           if (t === "image") {
             sub.blocks.push({ type: "image", url: "", caption: "" });
@@ -517,6 +544,7 @@ window.CrazyWizLearnAdmin = (() => {
             sub.blocks.push({ type: t, text: "", html: "" });
             renderEditableBlocksInto(blocksWrap, sub, sub.blocks.length - 1);
           }
+          commitLearn();
         });
       });
       card.appendChild(addStrip);
@@ -570,6 +598,7 @@ window.CrazyWizLearnAdmin = (() => {
 
       row.querySelector("[data-add-child]").addEventListener("click", (e) => {
         e.stopPropagation();
+        commitLearn();
         if (!Array.isArray(node.subchapters)) node.subchapters = [];
         const childNums = [...nums, node.subchapters.length + 1];
         const childAnchor = `edit-sec-${childNums.join("-")}`;
@@ -583,13 +612,16 @@ window.CrazyWizLearnAdmin = (() => {
         activeChapterIdx = cIdx;
         activeSidebarKey = childAnchor;
         renderChapterPage(childAnchor, true);
+        commitLearn();
       });
 
       row.querySelector("[data-del]").addEventListener("click", (e) => {
         e.stopPropagation();
+        commitLearn();
         nodes.splice(idx, 1);
         activeSidebarKey = `ch-${cIdx}`;
         renderChapterPage();
+        commitLearn();
       });
 
       sidebarTree.appendChild(row);
@@ -625,6 +657,7 @@ window.CrazyWizLearnAdmin = (() => {
       // Clicking + beside a chapter creates a Subsection ON THIS SAME CHAPTER PAGE
       row.querySelector("[data-add-child]").addEventListener("click", (e) => {
         e.stopPropagation();
+        commitLearn();
         if (!Array.isArray(ch.subchapters)) ch.subchapters = [];
         const subNums = [cIdx + 1, ch.subchapters.length + 1];
         const subAnchor = `edit-sec-${subNums.join("-")}`;
@@ -638,15 +671,18 @@ window.CrazyWizLearnAdmin = (() => {
         activeChapterIdx = cIdx;
         activeSidebarKey = subAnchor;
         renderChapterPage(subAnchor, true);
+        commitLearn();
       });
 
       row.querySelector("[data-del]").addEventListener("click", (e) => {
         e.stopPropagation();
         if (activeProject.chapters.length <= 1) return;
+        commitLearn();
         activeProject.chapters.splice(cIdx, 1);
         activeChapterIdx = Math.max(0, cIdx - 1);
         activeSidebarKey = `ch-${activeChapterIdx}`;
         renderChapterPage();
+        commitLearn();
       });
 
       sidebarTree.appendChild(row);
@@ -702,7 +738,43 @@ window.CrazyWizLearnAdmin = (() => {
     overviewEl.hidden = true;
     editorEl.hidden = false;
     renderChapterPage();
+    resetLearn();
   };
+
+  if (hist()) {
+    hist().register(
+      "learn",
+      () => ({
+        project: activeProject,
+        projTitle: projTitleInput.value,
+        projCat: projCatInput.value,
+        activeChapterIdx,
+        activeSidebarKey,
+      }),
+      (snap) => {
+        if (!snap || !snap.project) return;
+        activeProject = snap.project;
+        projTitleInput.value = snap.projTitle || activeProject.title || "";
+        projCatInput.value = snap.projCat || activeProject.category || "General";
+        activeChapterIdx = Math.min(
+          Math.max(0, snap.activeChapterIdx || 0),
+          Math.max(0, (activeProject.chapters || []).length - 1)
+        );
+        activeSidebarKey = snap.activeSidebarKey || `ch-${activeChapterIdx}`;
+        renderChapterPage();
+      }
+    );
+  }
+
+  projTitleInput.addEventListener("input", () => {
+    if (activeProject) activeProject.title = projTitleInput.value;
+    scheduleLearn();
+  });
+
+  projCatInput.addEventListener("input", () => {
+    if (activeProject) activeProject.category = projCatInput.value;
+    scheduleLearn();
+  });
 
   // =========================================================================
   // Wire Top-Level Chapter & Form Events
@@ -712,6 +784,7 @@ window.CrazyWizLearnAdmin = (() => {
     if (!ch) return;
     ch.title = lessonTitle.textContent;
     renderSidebarTree();
+    scheduleLearn();
   });
 
   videoUrlInput.addEventListener("input", () => {
@@ -719,6 +792,7 @@ window.CrazyWizLearnAdmin = (() => {
     if (!ch) return;
     ch.videoUrl = videoUrlInput.value.trim();
     renderVideoInto(videoPreview, videoClearBtn, ch.videoUrl);
+    scheduleLearn();
   });
 
   document.getElementById("learn-video-upload-btn").addEventListener("click", () => {
@@ -728,6 +802,7 @@ window.CrazyWizLearnAdmin = (() => {
       ch.videoUrl = url;
       videoUrlInput.value = url;
       renderVideoInto(videoPreview, videoClearBtn, url);
+      commitLearn();
     });
   });
 
@@ -737,10 +812,12 @@ window.CrazyWizLearnAdmin = (() => {
     ch.videoUrl = "";
     videoUrlInput.value = "";
     renderVideoInto(videoPreview, videoClearBtn, "");
+    commitLearn();
   });
 
   document.getElementById("add-chapter-btn").addEventListener("click", () => {
     if (!activeProject) return;
+    commitLearn();
     activeProject.chapters.push({
       id: `ch-${Date.now().toString(36)}`,
       title: `Chapter ${activeProject.chapters.length + 1}`,
@@ -751,6 +828,7 @@ window.CrazyWizLearnAdmin = (() => {
     activeChapterIdx = activeProject.chapters.length - 1;
     activeSidebarKey = `ch-${activeChapterIdx}`;
     renderChapterPage();
+    commitLearn();
     setTimeout(() => lessonTitle.focus(), 0);
   });
 
@@ -758,6 +836,7 @@ window.CrazyWizLearnAdmin = (() => {
     btn.addEventListener("click", () => {
       const ch = getCurrentChapter();
       if (!ch) return;
+      commitLearn();
       const type = btn.getAttribute("data-learn-add-block");
       if (type === "image") {
         ch.blocks.push({ type: "image", url: "", caption: "" });
@@ -769,12 +848,14 @@ window.CrazyWizLearnAdmin = (() => {
         ch.blocks.push({ type, text: "", html: "" });
         renderEditableBlocksInto(lessonBlocksEl, ch, ch.blocks.length - 1);
       }
+      commitLearn();
     });
   });
 
   document.getElementById("learn-back-btn").addEventListener("click", () => {
     editorEl.hidden = true;
     overviewEl.hidden = false;
+    if (hist()) hist().syncButtons();
     refresh();
   });
 

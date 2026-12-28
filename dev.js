@@ -14,26 +14,362 @@
     ["plaintext", "Plain Text"],
   ];
 
-  // Shared Rich Text Formatting Bar (Bold, Italic, Underline, Strike, Sup, Sub, Inline Code, Font)
+  // =========================================================================
+  // Shared Undo (Ctrl+Z) & Redo (Ctrl+R) History Manager (Blog + Learn)
+  // =========================================================================
   const richBar = document.getElementById("rich-format-bar");
   const fontSelect = document.getElementById("fmt-font-select");
+  const undoBtn = document.getElementById("fmt-undo-btn");
+  const redoBtn = document.getElementById("fmt-redo-btn");
 
-  const wrapSelectionWith = (tagName, className = "") => {
-    const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
-    const range = sel.getRangeAt(0);
-    const el = document.createElement(tagName);
-    if (className) el.className = className;
-    try {
-      range.surroundContents(el);
-    } catch {
-      const frag = range.extractContents();
-      el.appendChild(frag);
-      range.insertNode(el);
-    }
-    const editable = el.closest('[contenteditable="true"]');
-    if (editable) editable.dispatchEvent(new Event("input", { bubbles: true }));
+  const StudioHistory = (() => {
+    const MAX = 60;
+    const stacks = {};
+
+    const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
+
+    const getActiveKey = () => {
+      const dash = document.getElementById("dashboard");
+      if (!dash || dash.hidden) return null;
+      const tabWrite = document.getElementById("tab-write");
+      if (tabWrite && !tabWrite.hidden) return "blog";
+      const tabLearn = document.getElementById("tab-learn");
+      const learnEd = document.getElementById("learn-editor");
+      if (tabLearn && !tabLearn.hidden && learnEd && !learnEd.hidden) return "learn";
+      return null;
+    };
+
+    const syncButtons = () => {
+      const key = getActiveKey();
+      const s = key ? stacks[key] : null;
+      if (undoBtn) undoBtn.disabled = !s || s.past.length <= 1;
+      if (redoBtn) redoBtn.disabled = !s || s.future.length === 0;
+    };
+
+    const register = (key, getSnapshot, applySnapshot) => {
+      stacks[key] = {
+        past: [],
+        future: [],
+        timer: null,
+        restoring: false,
+        getSnapshot,
+        applySnapshot,
+      };
+    };
+
+    const reset = (key) => {
+      const s = stacks[key];
+      if (!s) return;
+      clearTimeout(s.timer);
+      s.timer = null;
+      s.past = [JSON.stringify(s.getSnapshot())];
+      s.future = [];
+      syncButtons();
+    };
+
+    const commit = (key) => {
+      const s = stacks[key];
+      if (!s || s.restoring) return;
+      clearTimeout(s.timer);
+      s.timer = null;
+      const serialized = JSON.stringify(s.getSnapshot());
+      if (s.past.length > 0 && s.past[s.past.length - 1] === serialized) return;
+      s.past.push(serialized);
+      if (s.past.length > MAX) s.past.shift();
+      s.future = [];
+      syncButtons();
+    };
+
+    const schedule = (key, delay = 350) => {
+      const s = stacks[key];
+      if (!s || s.restoring) return;
+      clearTimeout(s.timer);
+      s.timer = setTimeout(() => commit(key), delay);
+    };
+
+    const undoActive = () => {
+      const key = getActiveKey();
+      const s = key ? stacks[key] : null;
+      if (!s) return false;
+      clearTimeout(s.timer);
+      s.timer = null;
+      const current = JSON.stringify(s.getSnapshot());
+      if (s.past.length === 0 || s.past[s.past.length - 1] !== current) {
+        s.past.push(current);
+        if (s.past.length > MAX) s.past.shift();
+      }
+      if (s.past.length <= 1) {
+        syncButtons();
+        return false;
+      }
+      const popped = s.past.pop();
+      s.future.push(popped);
+      const prev = deepClone(JSON.parse(s.past[s.past.length - 1]));
+      s.restoring = true;
+      try {
+        s.applySnapshot(prev);
+      } finally {
+        s.restoring = false;
+      }
+      syncButtons();
+      return true;
+    };
+
+    const redoActive = () => {
+      const key = getActiveKey();
+      const s = key ? stacks[key] : null;
+      if (!s || s.future.length === 0) {
+        syncButtons();
+        return false;
+      }
+      clearTimeout(s.timer);
+      s.timer = null;
+      const nextStr = s.future.pop();
+      s.past.push(nextStr);
+      const next = deepClone(JSON.parse(nextStr));
+      s.restoring = true;
+      try {
+        s.applySnapshot(next);
+      } finally {
+        s.restoring = false;
+      }
+      syncButtons();
+      return true;
+    };
+
+    return { register, reset, commit, schedule, undoActive, redoActive, syncButtons, getActiveKey };
+  })();
+
+  window.CrazyWizStudioHistory = StudioHistory;
+
+  if (undoBtn) {
+    undoBtn.addEventListener("mousedown", (e) => e.preventDefault());
+    undoBtn.addEventListener("click", () => StudioHistory.undoActive());
+  }
+  if (redoBtn) {
+    redoBtn.addEventListener("mousedown", (e) => e.preventDefault());
+    redoBtn.addEventListener("click", () => StudioHistory.redoActive());
+  }
+
+  // =========================================================================
+  // Shared Rich Text Formatting Bar (Active Toggle States + Clean Unwrap)
+  // =========================================================================
+  let savedEditableRange = null;
+
+  const getActiveEditable = (node) => {
+    if (!node) return null;
+    const el = node.nodeType === 1 ? node : node.parentElement;
+    return el ? el.closest('[contenteditable="true"]') : null;
   };
+
+  const findAncestorTag = (node, tagName, boundary) => {
+    let cur = node && node.nodeType === 1 ? node : node ? node.parentElement : null;
+    const target = tagName.toUpperCase();
+    while (cur && cur !== boundary) {
+      if (cur.tagName === target) return cur;
+      cur = cur.parentElement;
+    }
+    return null;
+  };
+
+  const findAncestorFontSpan = (node, boundary) => {
+    let cur = node && node.nodeType === 1 ? node : node ? node.parentElement : null;
+    while (cur && cur !== boundary) {
+      if (cur.tagName === "SPAN" && /\bft-[a-z]+\b/.test(cur.className || "")) {
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  };
+
+  const selectRangeNodes = (firstNode, lastNode) => {
+    if (!firstNode || !lastNode) return;
+    const sel = window.getSelection();
+    if (!sel) return;
+    const r = document.createRange();
+    r.setStartBefore(firstNode);
+    r.setEndAfter(lastNode);
+    sel.removeAllRanges();
+    sel.addRange(r);
+    savedEditableRange = r.cloneRange();
+  };
+
+  const unwrapElement = (el) => {
+    const parent = el.parentNode;
+    if (!parent) return;
+    const first = el.firstChild;
+    const last = el.lastChild;
+    while (el.firstChild) {
+      parent.insertBefore(el.firstChild, el);
+    }
+    parent.removeChild(el);
+    if (first && last) selectRangeNodes(first, last);
+  };
+
+  const stripNestedTags = (fragment, selector) => {
+    fragment.querySelectorAll(selector).forEach((nested) => {
+      const parent = nested.parentNode;
+      if (!parent) return;
+      while (nested.firstChild) parent.insertBefore(nested.firstChild, nested);
+      parent.removeChild(nested);
+    });
+  };
+
+  const findCodeInSelection = (sel, editable) => {
+    if (!sel || sel.rangeCount === 0) return null;
+    const range = sel.getRangeAt(0);
+    const anc =
+      findAncestorTag(sel.anchorNode, "CODE", editable) ||
+      findAncestorTag(sel.focusNode, "CODE", editable) ||
+      findAncestorTag(range.commonAncestorContainer, "CODE", editable);
+    if (anc) return [anc];
+
+    if (!sel.isCollapsed) {
+      const codes = Array.from(editable.querySelectorAll("code")).filter((c) => {
+        try {
+          return range.intersectsNode(c);
+        } catch {
+          return false;
+        }
+      });
+      if (codes.length > 0) {
+        const selectedText = range.toString().trim();
+        const codeText = codes.map((c) => c.textContent).join("").trim();
+        if (selectedText && selectedText === codeText) return codes;
+      }
+    }
+    return null;
+  };
+
+  const commitActiveFormatChange = (editable) => {
+    if (editable) editable.dispatchEvent(new Event("input", { bubbles: true }));
+    const activeKey = StudioHistory.getActiveKey();
+    if (activeKey) StudioHistory.commit(activeKey);
+    syncFormatBarState();
+  };
+
+  const toggleInlineCode = () => {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const editable = getActiveEditable(sel.anchorNode);
+    if (!editable) return;
+
+    const existingCodes = findCodeInSelection(sel, editable);
+    if (existingCodes && existingCodes.length > 0) {
+      existingCodes.forEach((c) => unwrapElement(c));
+      commitActiveFormatChange(editable);
+      return;
+    }
+
+    if (sel.isCollapsed) return;
+    const range = sel.getRangeAt(0);
+    const el = document.createElement("code");
+    const frag = range.extractContents();
+    stripNestedTags(frag, "code");
+    el.appendChild(frag);
+    range.insertNode(el);
+
+    const newRange = document.createRange();
+    newRange.selectNodeContents(el);
+    sel.removeAllRanges();
+    sel.addRange(newRange);
+    savedEditableRange = newRange.cloneRange();
+    commitActiveFormatChange(editable);
+  };
+
+  const applyFontClass = (cls) => {
+    const sel = window.getSelection();
+    if (!sel) return;
+    if (savedEditableRange) {
+      sel.removeAllRanges();
+      sel.addRange(savedEditableRange);
+    }
+    if (sel.rangeCount === 0) return;
+    const editable = getActiveEditable(sel.anchorNode);
+    if (!editable) return;
+
+    const existingSpan =
+      findAncestorFontSpan(sel.anchorNode, editable) ||
+      findAncestorFontSpan(sel.focusNode, editable);
+
+    if (!cls) {
+      if (existingSpan) unwrapElement(existingSpan);
+      commitActiveFormatChange(editable);
+      return;
+    }
+
+    if (existingSpan && (sel.isCollapsed || sel.toString().trim() === existingSpan.textContent.trim())) {
+      if (existingSpan.className === cls) {
+        unwrapElement(existingSpan);
+      } else {
+        existingSpan.className = cls;
+        const r = document.createRange();
+        r.selectNodeContents(existingSpan);
+        sel.removeAllRanges();
+        sel.addRange(r);
+        savedEditableRange = r.cloneRange();
+      }
+      commitActiveFormatChange(editable);
+      return;
+    }
+
+    if (sel.isCollapsed) return;
+    const range = sel.getRangeAt(0);
+    const span = document.createElement("span");
+    span.className = cls;
+    const frag = range.extractContents();
+    stripNestedTags(frag, 'span[class*="ft-"]');
+    span.appendChild(frag);
+    range.insertNode(span);
+
+    const newRange = document.createRange();
+    newRange.selectNodeContents(span);
+    sel.removeAllRanges();
+    sel.addRange(newRange);
+    savedEditableRange = newRange.cloneRange();
+    commitActiveFormatChange(editable);
+  };
+
+  const syncFormatBarState = () => {
+    if (!richBar || richBar.hidden) return;
+    const sel = window.getSelection();
+    const editable = sel && sel.rangeCount > 0 ? getActiveEditable(sel.anchorNode) : null;
+
+    if (!editable) {
+      richBar.querySelectorAll("[data-fmt]").forEach((btn) => btn.classList.remove("is-active"));
+      if (fontSelect && document.activeElement !== fontSelect) fontSelect.value = "";
+      return;
+    }
+
+    savedEditableRange = sel.getRangeAt(0).cloneRange();
+
+    richBar.querySelectorAll("[data-fmt]").forEach((btn) => {
+      const cmd = btn.getAttribute("data-fmt");
+      let active = false;
+      if (cmd === "inlineCode") {
+        active = Boolean(findCodeInSelection(sel, editable));
+      } else {
+        try {
+          active = Boolean(document.queryCommandState(cmd));
+        } catch {
+          active = false;
+        }
+      }
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    if (fontSelect && document.activeElement !== fontSelect) {
+      const span = findAncestorFontSpan(sel.anchorNode, editable);
+      const match = span && (span.className || "").match(/\bft-[a-z]+\b/);
+      fontSelect.value = match ? match[0] : "";
+    }
+  };
+
+  document.addEventListener("selectionchange", syncFormatBarState);
+  document.addEventListener("keyup", syncFormatBarState);
+  document.addEventListener("mouseup", syncFormatBarState);
 
   if (richBar) {
     richBar.querySelectorAll("[data-fmt]").forEach((btn) => {
@@ -41,12 +377,14 @@
       btn.addEventListener("click", () => {
         const cmd = btn.getAttribute("data-fmt");
         if (cmd === "inlineCode") {
-          wrapSelectionWith("code");
+          toggleInlineCode();
         } else {
           document.execCommand(cmd, false, null);
           const active = document.activeElement;
           if (active && active.isContentEditable) {
-            active.dispatchEvent(new Event("input", { bubbles: true }));
+            commitActiveFormatChange(active);
+          } else {
+            syncFormatBarState();
           }
         }
       });
@@ -55,9 +393,7 @@
 
   if (fontSelect) {
     fontSelect.addEventListener("change", () => {
-      const cls = fontSelect.value;
-      if (cls) wrapSelectionWith("span", cls);
-      fontSelect.value = "";
+      applyFontClass(fontSelect.value);
     });
   }
 
@@ -175,6 +511,7 @@
     if (tabName === "learn" && window.CrazyWizLearnAdmin) {
       window.CrazyWizLearnAdmin.refresh();
     }
+    StudioHistory.syncButtons();
   };
 
   const updateReadTime = () => {
@@ -269,12 +606,14 @@
         const [item] = state.blocks.splice(index, 1);
         state.blocks.splice(index - 1, 0, item);
         renderBlocks();
+        StudioHistory.commit("blog");
       });
       tools.querySelector('[data-act="down"]').addEventListener("click", () => {
         if (index >= state.blocks.length - 1) return;
         const [item] = state.blocks.splice(index, 1);
         state.blocks.splice(index + 1, 0, item);
         renderBlocks();
+        StudioHistory.commit("blog");
       });
       tools.querySelector('[data-act="del"]').addEventListener("click", () => {
         if (state.blocks.length === 1) {
@@ -284,6 +623,7 @@
         }
         renderBlocks();
         updateReadTime();
+        StudioHistory.commit("blog");
       });
       wrap.appendChild(tools);
 
@@ -297,6 +637,7 @@
           `;
           imgBox.querySelector(".editor-block__caption").addEventListener("input", (e) => {
             block.caption = e.target.value;
+            StudioHistory.schedule("blog");
           });
         } else {
           imgBox.innerHTML = `
@@ -312,6 +653,7 @@
             pickImageFile((url) => {
               block.url = url;
               renderBlocks();
+              StudioHistory.commit("blog");
             });
           });
           imgBox.querySelector("[data-img-url]").addEventListener("click", () => {
@@ -319,6 +661,7 @@
             if (url && url.trim()) {
               block.url = url.trim();
               renderBlocks();
+              StudioHistory.commit("blog");
             }
           });
         }
@@ -357,10 +700,12 @@
         langSel.addEventListener("change", () => {
           block.lang = langSel.value;
           syncHighlight();
+          StudioHistory.commit("blog");
         });
         ta.addEventListener("input", () => {
           block.code = ta.value;
           syncHighlight();
+          StudioHistory.schedule("blog");
         });
         copyBtn.addEventListener("click", async () => {
           await navigator.clipboard.writeText(block.code || "");
@@ -384,6 +729,7 @@
           block.text = bodyEl.textContent;
           block.html = sanitizeRichHtml(bodyEl.innerHTML);
           updateReadTime();
+          StudioHistory.schedule("blog");
         });
         box.appendChild(bodyEl);
         wrap.appendChild(box);
@@ -415,21 +761,26 @@
           block.text = el.textContent;
           block.html = sanitizeRichHtml(el.innerHTML);
           updateReadTime();
+          StudioHistory.schedule("blog");
         });
 
         el.addEventListener("keydown", (event) => {
           if (event.key === "Enter" && !event.shiftKey) {
             event.preventDefault();
+            StudioHistory.commit("blog");
             state.blocks.splice(index + 1, 0, { type: "p", text: "" });
             renderBlocks(index + 1);
+            StudioHistory.commit("blog");
           } else if (
             event.key === "Backspace" &&
             !el.textContent.trim() &&
             state.blocks.length > 1
           ) {
             event.preventDefault();
+            StudioHistory.commit("blog");
             state.blocks.splice(index, 1);
             renderBlocks(Math.max(0, index - 1));
+            StudioHistory.commit("blog");
           }
         });
 
@@ -471,6 +822,7 @@
         itemEl.classList.remove("is-dragging");
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
+        StudioHistory.commit("blog");
       };
 
       window.addEventListener("pointermove", onMove);
@@ -516,6 +868,7 @@
         e.stopPropagation();
         state.overlays.splice(idx, 1);
         renderOverlays();
+        StudioHistory.commit("blog");
       });
 
       const styleBtn = bar.querySelector('[data-act="style"]');
@@ -525,6 +878,7 @@
           const order = ["note", "accent", "clean"];
           ov.style = order[(order.indexOf(ov.style || "note") + 1) % order.length];
           renderOverlays();
+          StudioHistory.commit("blog");
         });
       }
 
@@ -535,11 +889,13 @@
           e.stopPropagation();
           ov.width = Math.max(130, (ov.width || 220) - 36);
           item.style.width = `${ov.width}px`;
+          StudioHistory.commit("blog");
         });
         widenBtn.addEventListener("click", (e) => {
           e.stopPropagation();
           ov.width = Math.min(520, (ov.width || 220) + 36);
           item.style.width = `${ov.width}px`;
+          StudioHistory.commit("blog");
         });
       }
 
@@ -552,6 +908,7 @@
         box.textContent = ov.text || "";
         box.addEventListener("input", () => {
           ov.text = box.textContent;
+          StudioHistory.schedule("blog");
         });
         item.appendChild(box);
         if (ov.id === focusOverlayId) setTimeout(() => box.focus(), 0);
@@ -570,6 +927,7 @@
         bubble.textContent = ov.text || "";
         bubble.addEventListener("input", () => {
           ov.text = bubble.textContent;
+          StudioHistory.schedule("blog");
         });
 
         commentWrap.appendChild(pin);
@@ -625,6 +983,7 @@
       });
       setTool("select");
       renderOverlays(id);
+      StudioHistory.commit("blog");
     } else if (activeTool === "comment") {
       state.overlays.push({
         id,
@@ -636,6 +995,7 @@
       });
       setTool("select");
       renderOverlays(id);
+      StudioHistory.commit("blog");
     } else if (activeTool === "float-image") {
       setTool("select");
       pickImageFile((url) => {
@@ -648,6 +1008,7 @@
           url,
         });
         renderOverlays();
+        StudioHistory.commit("blog");
       });
     }
   });
@@ -662,6 +1023,7 @@
       const url = await uploadImageFile(file);
       state.blocks.push({ type: "image", url, caption: "" });
       renderBlocks();
+      StudioHistory.commit("blog");
     } catch (err) {
       showToast(err.message || "Drop upload failed.", true);
     }
@@ -690,6 +1052,7 @@
     renderCover();
     renderBlocks();
     renderOverlays();
+    StudioHistory.reset("blog");
   };
 
   const loadPostIntoEditor = (post) => {
@@ -729,6 +1092,7 @@
     renderCover();
     renderBlocks();
     renderOverlays();
+    StudioHistory.reset("blog");
     switchTab("write");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -862,6 +1226,45 @@
       .join("");
   };
 
+  // Register Blog Studio Snapshot Handlers for Undo / Redo
+  StudioHistory.register(
+    "blog",
+    () => ({
+      realm: state.realm,
+      motif: state.motif,
+      imageUrl: state.imageUrl,
+      title: editorTitle.textContent,
+      desc: editorDesc.textContent,
+      date: editorDate.value,
+      datePreview: editorDatePreview.textContent,
+      tags: tagInputs.map((i) => i.value),
+      blocks: state.blocks,
+      overlays: state.overlays,
+    }),
+    (snap) => {
+      state.realm = snap.realm || "dev";
+      state.motif = snap.motif || "code";
+      state.imageUrl = snap.imageUrl || "";
+      state.blocks = Array.isArray(snap.blocks) && snap.blocks.length ? snap.blocks : [{ type: "p", text: "" }];
+      state.overlays = Array.isArray(snap.overlays) ? snap.overlays : [];
+      editorTitle.textContent = snap.title || "";
+      editorDesc.textContent = snap.desc || "";
+      editorDate.value = snap.date || "";
+      editorDatePreview.textContent = snap.datePreview || "Today";
+      editorMotif.value = state.motif;
+      (snap.tags || []).forEach((t, i) => {
+        if (tagInputs[i]) tagInputs[i].value = t || "";
+      });
+      setRealm(state.realm);
+      renderBlocks();
+      renderOverlays();
+    }
+  );
+
+  editorTitle.addEventListener("input", () => StudioHistory.schedule("blog"));
+  editorDesc.addEventListener("input", () => StudioHistory.schedule("blog"));
+  tagInputs.forEach((inp) => inp.addEventListener("input", () => StudioHistory.schedule("blog")));
+
   // =========================================================================
   // Auth & Initialization
   // =========================================================================
@@ -876,6 +1279,7 @@
     renderCover();
     renderBlocks();
     renderOverlays();
+    StudioHistory.reset("blog");
     await Promise.all([loadBlogs(), loadSubscribers()]);
     if (window.CrazyWizLearnAdmin) {
       window.CrazyWizLearnAdmin.refresh();
@@ -948,6 +1352,7 @@
 
   document.querySelectorAll("[data-add-block]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      StudioHistory.commit("blog");
       const type = btn.getAttribute("data-add-block");
       if (type === "image") {
         state.blocks.push({ type: "image", url: "", caption: "" });
@@ -959,6 +1364,7 @@
         state.blocks.push({ type, text: "", html: "" });
         renderBlocks(state.blocks.length - 1);
       }
+      StudioHistory.commit("blog");
     });
   });
 
@@ -966,6 +1372,7 @@
     pickImageFile((url) => {
       state.imageUrl = url;
       renderCover();
+      StudioHistory.commit("blog");
     });
   });
 
@@ -974,17 +1381,20 @@
     if (url && url.trim()) {
       state.imageUrl = url.trim();
       renderCover();
+      StudioHistory.commit("blog");
     }
   });
 
   coverClearBtn.addEventListener("click", () => {
     state.imageUrl = "";
     renderCover();
+    StudioHistory.commit("blog");
   });
 
   editorMotif.addEventListener("change", () => {
     state.motif = editorMotif.value;
     renderCover();
+    StudioHistory.commit("blog");
   });
 
   editorDate.addEventListener("change", () => {
@@ -1016,6 +1426,17 @@
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && activeTool !== "select") setTool("select");
+
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && StudioHistory.getActiveKey()) {
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) {
+        e.preventDefault();
+        StudioHistory.undoActive();
+      } else if (k === "r" || k === "y" || (k === "z" && e.shiftKey)) {
+        e.preventDefault();
+        StudioHistory.redoActive();
+      }
+    }
   });
 
   checkSession();
