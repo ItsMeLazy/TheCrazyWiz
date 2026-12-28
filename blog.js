@@ -4,6 +4,7 @@
   const fallbackRealm = params.get("realm") === "dev" ? "dev" : "creative";
 
   const { renderVisual, escapeHtml } = window.CrazyWizBlogs;
+  const { renderBlockHtml, enhanceBlocks } = window.CrazyWizRich;
 
   const backTop = document.getElementById("back-to-blogs");
   const backBottom = document.getElementById("bottom-back-btn");
@@ -25,23 +26,7 @@
 
   const renderContent = (post) => {
     if (Array.isArray(post.blocks) && post.blocks.length > 0) {
-      return post.blocks
-        .map((block) => {
-          if (block.type === "h2") {
-            return `<h2>${escapeHtml(block.text)}</h2>`;
-          }
-          if (block.type === "quote") {
-            return `<blockquote>${escapeHtml(block.text)}</blockquote>`;
-          }
-          if (block.type === "image" && block.url) {
-            const cap = block.caption
-              ? `<figcaption>${escapeHtml(block.caption)}</figcaption>`
-              : "";
-            return `<figure class="article-figure"><img src="${escapeHtml(block.url)}" alt="${escapeHtml(block.caption || "Blog diagram")}" loading="lazy" />${cap}</figure>`;
-          }
-          return `<p>${escapeHtml(block.text)}</p>`;
-        })
-        .join("");
+      return post.blocks.map((block) => renderBlockHtml(block, "article-figure")).join("");
     }
 
     const blocks = Array.isArray(post.body)
@@ -145,6 +130,7 @@
 
     if (proseEl) {
       proseEl.innerHTML = renderContent(post);
+      enhanceBlocks(proseEl);
     }
 
     renderOverlays(post.overlays);

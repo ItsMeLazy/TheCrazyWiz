@@ -1500,3 +1500,204 @@ body[data-tool="float-image"] .editor-canvas {
     position: static;
   }
 }
+
+/* ==========================================================================
+   Rich Text Formatting Bar, Font Classes, Callout Box & Code Editor Block
+   ========================================================================== */
+
+.rich-format-bar {
+  position: sticky;
+  top: 78px;
+  z-index: 48;
+  max-width: 720px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--accent-border);
+  box-shadow: 0 8px 24px rgba(23, 92, 116, 0.08);
+}
+
+.fmt-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-meta);
+  font-size: 0.9rem;
+  min-width: 32px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.fmt-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.fmt-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 4px;
+}
+
+.fmt-select {
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-family: var(--font-meta);
+  font-size: 0.84rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Approved Theme-Friendly Font Identity Spans */
+.ft-serif { font-family: "Lora", Georgia, serif; }
+.ft-display { font-family: "Smythe", Georgia, serif; font-size: 1.18em; }
+.ft-ui { font-family: "Barlow Condensed", sans-serif; font-size: 1.08em; letter-spacing: 0.02em; }
+.ft-round { font-family: "DynaPuff", cursive; font-size: 0.94em; }
+.ft-mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.88em; }
+
+/* Inline Code Tag */
+.editor-blocks code,
+.learn-lesson-canvas code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.86em;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--accent-border);
+}
+
+/* H3 Subheading */
+.editor-block__h3 {
+  font-family: var(--font-ui);
+  font-size: clamp(1.38rem, 2.1vw, 1.68rem);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+  padding: 4px;
+}
+
+/* Semi-Transparent Theme-Tinted Callout / Highlight Box */
+.editor-block__callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-left: 4px solid var(--accent);
+}
+
+.editor-block__callout-icon {
+  color: var(--accent);
+  font-size: 1.2rem;
+  line-height: 1.5;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.editor-block__callout-body {
+  flex: 1 1 auto;
+  min-height: 1.6em;
+  font-family: var(--font-ui);
+  font-size: 1.12rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+/* Code Editor Block (Dark Highlight.js Theme + Language Corner + Copy) */
+.editor-block__code {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #282c34;
+  border: 1px solid #3a404c;
+  box-shadow: 0 10px 26px rgba(18, 24, 34, 0.14);
+}
+
+.editor-block__code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #21252b;
+  border-bottom: 1px solid #353b45;
+}
+
+.editor-code-lang {
+  border: 1px solid #3d4450;
+  background: #2c313c;
+  color: #e5c07b;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+}
+
+.editor-code-copy {
+  border: 1px solid #454c59;
+  background: rgba(255, 255, 255, 0.08);
+  color: #dcdfe4;
+  font-family: var(--font-meta);
+  font-size: 0.8rem;
+  padding: 3px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.editor-code-copy:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.editor-code-textarea {
+  width: 100%;
+  min-height: 130px;
+  border: none;
+  background: #282c34;
+  color: #abb2bf;
+  padding: 14px 16px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  display: block;
+  tab-size: 2;
+}
+
+.editor-code-preview {
+  margin: 0;
+  padding: 12px 16px;
+  background: #23272e;
+  border-top: 1px dashed #353b45;
+  overflow-x: auto;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.editor-code-preview code {
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  color: inherit !important;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}

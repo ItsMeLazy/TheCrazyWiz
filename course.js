@@ -4,6 +4,7 @@
   const fallbackRealm = params.get("realm") === "creative" ? "creative" : "dev";
 
   const { escapeHtml } = window.CrazyWizBlogs;
+  const { renderBlockHtml, enhanceBlocks } = window.CrazyWizRich;
 
   const backLink = document.getElementById("back-to-learn");
   const navTitle = document.getElementById("course-nav-title");
@@ -50,17 +51,7 @@
     if (!Array.isArray(blocks) || blocks.length === 0) {
       return `<p style="color:#5d7280;">No written notes for this chapter yet.</p>`;
     }
-    return blocks
-      .map((b) => {
-        if (b.type === "h2") return `<h2>${escapeHtml(b.text)}</h2>`;
-        if (b.type === "quote") return `<blockquote>${escapeHtml(b.text)}</blockquote>`;
-        if (b.type === "image" && b.url) {
-          const cap = b.caption ? `<figcaption>${escapeHtml(b.caption)}</figcaption>` : "";
-          return `<figure class="lesson-figure"><img src="${escapeHtml(b.url)}" alt="${escapeHtml(b.caption || "Lesson visual")}" loading="lazy" />${cap}</figure>`;
-        }
-        return `<p>${escapeHtml(b.text)}</p>`;
-      })
-      .join("");
+    return blocks.map((b) => renderBlockHtml(b, "lesson-figure")).join("");
   };
 
   const selectLesson = (idx) => {
@@ -72,6 +63,7 @@
     lessonTitleEl.textContent = item.lesson.title;
     renderVideo(item.lesson.videoUrl);
     proseEl.innerHTML = renderBlocks(item.lesson.blocks);
+    enhanceBlocks(proseEl);
 
     treeEl.querySelectorAll("[data-flat-idx]").forEach((btn) => {
       btn.classList.toggle("is-active", Number(btn.getAttribute("data-flat-idx")) === idx);
@@ -98,30 +90,26 @@
     flatLessons = [];
     const treeHtml = [];
 
-    (project.chapters || []).forEach((ch, cIdx) => {
-      const chFlatIdx = flatLessons.length;
-      flatLessons.push({ kicker: `Chapter ${cIdx + 1}`, lesson: ch });
-      treeHtml.push(`
-        <button type="button" class="chapter-item" data-flat-idx="${chFlatIdx}">
-          <span class="chapter-num">${cIdx + 1}.</span>
-          <span>${escapeHtml(ch.title)}</span>
-        </button>
-      `);
-
-      (ch.subchapters || []).forEach((sub, sIdx) => {
-        const subFlatIdx = flatLessons.length;
-        flatLessons.push({
-          kicker: `Chapter ${cIdx + 1}.${sIdx + 1} · ${ch.title}`,
-          lesson: sub,
-        });
+    const walkTree = (nodes, prefixNums, depth) => {
+      (nodes || []).forEach((node, idx) => {
+        const nums = [...prefixNums, idx + 1];
+        const label = nums.join(".");
+        const flatIdx = flatLessons.length;
+        flatLessons.push({ kicker: `Chapter ${label}`, lesson: node });
+        const padLeft = 12 + Math.min(depth, 5) * 16;
         treeHtml.push(`
-          <button type="button" class="chapter-item chapter-item--sub" data-flat-idx="${subFlatIdx}">
-            <span class="chapter-num">${cIdx + 1}.${sIdx + 1}</span>
-            <span>${escapeHtml(sub.title)}</span>
+          <button type="button" class="chapter-item${depth > 0 ? " chapter-item--sub" : ""}" style="padding-left:${padLeft}px" data-flat-idx="${flatIdx}">
+            <span class="chapter-num">${label}</span>
+            <span>${escapeHtml(node.title)}</span>
           </button>
         `);
+        if (Array.isArray(node.subchapters) && node.subchapters.length > 0) {
+          walkTree(node.subchapters, nums, depth + 1);
+        }
       });
-    });
+    };
+
+    walkTree(project.chapters || [], [], 0);
 
     treeEl.innerHTML = treeHtml.join("");
     treeEl.querySelectorAll("[data-flat-idx]").forEach((btn) => {

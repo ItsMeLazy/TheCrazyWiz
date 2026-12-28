@@ -11,7 +11,7 @@ function slugify(text) {
 
 function sanitizeBlocks(rawBlocks) {
   if (!Array.isArray(rawBlocks)) return [];
-  const allowed = new Set(["p", "h2", "quote", "image"]);
+  const allowed = new Set(["p", "h2", "h3", "quote", "callout", "code", "image"]);
   return rawBlocks
     .filter((b) => b && allowed.has(b.type))
     .map((b) => {
@@ -22,35 +22,32 @@ function sanitizeBlocks(rawBlocks) {
           caption: String(b.caption || "").trim(),
         };
       }
+      if (b.type === "code") {
+        return {
+          type: "code",
+          lang: String(b.lang || "javascript").trim().toLowerCase(),
+          code: String(b.code || b.text || ""),
+        };
+      }
       return {
         type: b.type,
         text: String(b.text || "").trim(),
+        html: b.html ? String(b.html) : "",
       };
     })
-    .filter((b) => b.text || b.url);
+    .filter((b) => b.text || b.html || b.url || b.code);
 }
 
-function sanitizeLesson(raw, fallbackId) {
-  return {
-    id: String((raw && raw.id) || fallbackId),
-    title: String((raw && raw.title) || "Untitled Lesson").trim() || "Untitled Lesson",
-    videoUrl: String((raw && raw.videoUrl) || "").trim(),
-    blocks: sanitizeBlocks(raw && raw.blocks),
-  };
-}
-
-function sanitizeChapters(rawChapters) {
-  if (!Array.isArray(rawChapters)) return [];
+function sanitizeChapters(rawChapters, prefix = "ch", depth = 0) {
+  if (!Array.isArray(rawChapters) || depth > 8) return [];
   return rawChapters.map((ch, idx) => {
-    const base = sanitizeLesson(ch, `ch-${idx + 1}`);
-    const subs = Array.isArray(ch && ch.subchapters)
-      ? ch.subchapters.map((sub, sIdx) =>
-          sanitizeLesson(sub, `sub-${idx + 1}-${sIdx + 1}`)
-        )
-      : [];
+    const id = String((ch && ch.id) || `${prefix}-${idx + 1}`);
     return {
-      ...base,
-      subchapters: subs,
+      id,
+      title: String((ch && ch.title) || "Untitled Lesson").trim() || "Untitled Lesson",
+      videoUrl: String((ch && ch.videoUrl) || "").trim(),
+      blocks: sanitizeBlocks(ch && ch.blocks),
+      subchapters: sanitizeChapters(ch && ch.subchapters, `${id}-sub`, depth + 1),
     };
   });
 }

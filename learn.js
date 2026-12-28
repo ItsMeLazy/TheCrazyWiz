@@ -38,14 +38,10 @@
       "Guided coding lessons, SVG tricks, and hands-on web walkthroughs.";
   }
 
-  const countLessons = (project) => {
-    const chs = Array.isArray(project.chapters) ? project.chapters : [];
-    const subs = chs.reduce(
-      (sum, ch) => sum + (Array.isArray(ch.subchapters) ? ch.subchapters.length : 0),
-      0
-    );
-    return chs.length + subs;
-  };
+  const countTree = (list) =>
+    (list || []).reduce((sum, node) => sum + 1 + countTree(node.subchapters), 0);
+
+  const countLessons = (project) => countTree(project.chapters);
 
   const renderCardBg = (project) => {
     if (project.coverUrl && (/^https?:\/\//i.test(project.coverUrl) || project.coverUrl.startsWith("/"))) {

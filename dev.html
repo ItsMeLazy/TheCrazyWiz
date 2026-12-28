@@ -9,9 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Medula+One&family=Roboto+Condensed:wght@400;500&family=Smythe&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=DynaPuff:wght@700&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Medula+One&family=Roboto+Condensed:wght@400;500&family=Smythe&display=swap"
     rel="stylesheet"
   />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/atom-one-dark.min.css" />
 
   <link rel="stylesheet" href="dev.css" />
 </head>
@@ -103,7 +104,28 @@
       <div id="publish-status" class="studio-toast" role="status" hidden></div>
     </div>
 
-    <!-- TAB 1: WYSIWYG Editable Blog Page (Matches Prod blog.html) -->
+      <!-- Inline Rich Text Formatting Bar (Shared across Blog & Learn editors — no color pickers) -->
+      <div class="rich-format-bar" id="rich-format-bar" role="toolbar" aria-label="Text Formatting" hidden>
+        <button type="button" class="fmt-btn" data-fmt="bold" title="Bold"><strong>B</strong></button>
+        <button type="button" class="fmt-btn" data-fmt="italic" title="Italic"><em>I</em></button>
+        <button type="button" class="fmt-btn" data-fmt="underline" title="Underline"><u>U</u></button>
+        <button type="button" class="fmt-btn" data-fmt="strikeThrough" title="Strikethrough"><s>S</s></button>
+        <span class="fmt-sep" aria-hidden="true"></span>
+        <button type="button" class="fmt-btn" data-fmt="superscript" title="Superscript">x<sup>2</sup></button>
+        <button type="button" class="fmt-btn" data-fmt="subscript" title="Subscript">x<sub>2</sub></button>
+        <button type="button" class="fmt-btn" data-fmt="inlineCode" title="Inline code">&lt;/&gt;</button>
+        <span class="fmt-sep" aria-hidden="true"></span>
+        <select id="fmt-font-select" class="fmt-select" aria-label="Font family" title="Apply font to selected text">
+          <option value="">Font: Default</option>
+          <option value="ft-serif">Editorial Serif (Lora)</option>
+          <option value="ft-display">Storybook (Smythe)</option>
+          <option value="ft-ui">Clean Condensed (Barlow)</option>
+          <option value="ft-round">Playful Rounded (DynaPuff)</option>
+          <option value="ft-mono">Code Mono (JetBrains)</option>
+        </select>
+      </div>
+
+      <!-- TAB 1: WYSIWYG Editable Blog Page (Matches Prod blog.html) -->
     <section id="tab-write" class="studio-tab-panel">
       <!-- Placement Mode Banner (shown when Textbox / Comment / Floating Image tool is active) -->
       <div class="placement-hint" id="placement-hint" hidden>
@@ -201,8 +223,11 @@
           <!-- Quick Add Block Strip right at the end of the article -->
           <div class="inline-add-strip">
             <button type="button" class="inline-add-btn" data-add-block="p">+ Paragraph</button>
-            <button type="button" class="inline-add-btn" data-add-block="h2">+ Subheading</button>
+            <button type="button" class="inline-add-btn" data-add-block="h2">+ Heading</button>
+            <button type="button" class="inline-add-btn" data-add-block="h3">+ Subheading</button>
             <button type="button" class="inline-add-btn" data-add-block="quote">+ Quote</button>
+            <button type="button" class="inline-add-btn" data-add-block="callout">+ Highlight Box</button>
+            <button type="button" class="inline-add-btn" data-add-block="code">+ Code</button>
             <button type="button" class="inline-add-btn" data-add-block="image">+ Flowchart / Image</button>
           </div>
 
@@ -407,8 +432,11 @@
 
             <div class="inline-add-strip">
               <button type="button" class="inline-add-btn" data-learn-add-block="p">+ Paragraph</button>
-              <button type="button" class="inline-add-btn" data-learn-add-block="h2">+ Subheading</button>
+              <button type="button" class="inline-add-btn" data-learn-add-block="h2">+ Heading</button>
+              <button type="button" class="inline-add-btn" data-learn-add-block="h3">+ Subheading</button>
               <button type="button" class="inline-add-btn" data-learn-add-block="quote">+ Quote</button>
+              <button type="button" class="inline-add-btn" data-learn-add-block="callout">+ Highlight Box</button>
+              <button type="button" class="inline-add-btn" data-learn-add-block="code">+ Code</button>
               <button type="button" class="inline-add-btn" data-learn-add-block="image">+ Image / Diagram</button>
             </div>
           </div>
@@ -445,7 +473,9 @@
     </section>
   </main>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
   <script src="blog-thumbs.js"></script>
+  <script src="rich-content.js"></script>
   <script src="dev.js"></script>
   <script src="dev-learn.js"></script>
 </body>

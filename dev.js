@@ -1,5 +1,65 @@
 (() => {
   const { makeThumb, escapeHtml } = window.CrazyWizBlogs;
+  const { sanitizeRichHtml } = window.CrazyWizRich;
+
+  const CODE_LANGS = [
+    ["javascript", "JavaScript"],
+    ["typescript", "TypeScript"],
+    ["html", "HTML"],
+    ["css", "CSS"],
+    ["python", "Python"],
+    ["json", "JSON"],
+    ["bash", "Bash"],
+    ["sql", "SQL"],
+    ["plaintext", "Plain Text"],
+  ];
+
+  // Shared Rich Text Formatting Bar (Bold, Italic, Underline, Strike, Sup, Sub, Inline Code, Font)
+  const richBar = document.getElementById("rich-format-bar");
+  const fontSelect = document.getElementById("fmt-font-select");
+
+  const wrapSelectionWith = (tagName, className = "") => {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    const range = sel.getRangeAt(0);
+    const el = document.createElement(tagName);
+    if (className) el.className = className;
+    try {
+      range.surroundContents(el);
+    } catch {
+      const frag = range.extractContents();
+      el.appendChild(frag);
+      range.insertNode(el);
+    }
+    const editable = el.closest('[contenteditable="true"]');
+    if (editable) editable.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+
+  if (richBar) {
+    richBar.querySelectorAll("[data-fmt]").forEach((btn) => {
+      btn.addEventListener("mousedown", (e) => e.preventDefault());
+      btn.addEventListener("click", () => {
+        const cmd = btn.getAttribute("data-fmt");
+        if (cmd === "inlineCode") {
+          wrapSelectionWith("code");
+        } else {
+          document.execCommand(cmd, false, null);
+          const active = document.activeElement;
+          if (active && active.isContentEditable) {
+            active.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }
+      });
+    });
+  }
+
+  if (fontSelect) {
+    fontSelect.addEventListener("change", () => {
+      const cls = fontSelect.value;
+      if (cls) wrapSelectionWith("span", cls);
+      fontSelect.value = "";
+    });
+  }
 
   // DOM References
   const loginPanel = document.getElementById("login-panel");
@@ -110,6 +170,7 @@
     const learnTab = document.getElementById("tab-learn");
     if (learnTab) learnTab.hidden = tabName !== "learn";
     document.getElementById("tab-subscribers").hidden = tabName !== "subscribers";
+    if (richBar) richBar.hidden = tabName !== "write" && tabName !== "learn";
     if (tabName !== "write") setTool("select");
     if (tabName === "learn" && window.CrazyWizLearnAdmin) {
       window.CrazyWizLearnAdmin.refresh();
@@ -262,22 +323,97 @@
           });
         }
         wrap.appendChild(imgBox);
+      } else if (block.type === "code") {
+        const codeBox = document.createElement("div");
+        codeBox.className = "editor-block__code";
+        const langOptions = CODE_LANGS.map(
+          ([val, label]) =>
+            `<option value="${val}"${(block.lang || "javascript") === val ? " selected" : ""}>${label}</option>`
+        ).join("");
+        codeBox.innerHTML = `
+          <div class="editor-block__code-bar">
+            <select class="editor-code-lang" aria-label="Code language">${langOptions}</select>
+            <button type="button" class="editor-code-copy">Copy</button>
+          </div>
+          <textarea class="editor-code-textarea" placeholder="Paste or type your code snippet here..." spellcheck="false">${escapeHtml(block.code || "")}</textarea>
+          <pre class="editor-code-preview"><code class="language-${escapeHtml(block.lang || "javascript")}"></code></pre>
+        `;
+        const langSel = codeBox.querySelector(".editor-code-lang");
+        const ta = codeBox.querySelector(".editor-code-textarea");
+        const copyBtn = codeBox.querySelector(".editor-code-copy");
+        const previewCode = codeBox.querySelector(".editor-code-preview code");
+
+        const syncHighlight = () => {
+          delete previewCode.dataset.highlighted;
+          previewCode.className = `language-${block.lang || "javascript"}`;
+          previewCode.textContent = block.code || "";
+          if (window.hljs) {
+            try {
+              window.hljs.highlightElement(previewCode);
+            } catch {}
+          }
+        };
+
+        langSel.addEventListener("change", () => {
+          block.lang = langSel.value;
+          syncHighlight();
+        });
+        ta.addEventListener("input", () => {
+          block.code = ta.value;
+          syncHighlight();
+        });
+        copyBtn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(block.code || "");
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+        });
+        syncHighlight();
+        wrap.appendChild(codeBox);
+      } else if (block.type === "callout") {
+        const box = document.createElement("div");
+        box.className = "editor-block__callout";
+        box.innerHTML = `<span class="editor-block__callout-icon" aria-hidden="true">&#10022;</span>`;
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "editable-field editor-block__callout-body";
+        bodyEl.contentEditable = "true";
+        bodyEl.dataset.placeholder = "Highlight an important note, tip, or commentary...";
+        if (block.html) bodyEl.innerHTML = sanitizeRichHtml(block.html);
+        else bodyEl.textContent = block.text || "";
+
+        bodyEl.addEventListener("input", () => {
+          block.text = bodyEl.textContent;
+          block.html = sanitizeRichHtml(bodyEl.innerHTML);
+          updateReadTime();
+        });
+        box.appendChild(bodyEl);
+        wrap.appendChild(box);
+        if (index === focusIndex) setTimeout(() => bodyEl.focus(), 0);
       } else {
         const tag =
-          block.type === "h2" ? "h2" : block.type === "quote" ? "blockquote" : "p";
+          block.type === "h2"
+            ? "h2"
+            : block.type === "h3"
+              ? "h3"
+              : block.type === "quote"
+                ? "blockquote"
+                : "p";
         const el = document.createElement(tag);
         el.className = `editable-field editor-block__${block.type}`;
         el.contentEditable = "true";
-        el.textContent = block.text || "";
+        if (block.html) el.innerHTML = sanitizeRichHtml(block.html);
+        else el.textContent = block.text || "";
         el.dataset.placeholder =
           block.type === "h2"
-            ? "Section subheading..."
-            : block.type === "quote"
-              ? "Write a memorable pull quote..."
-              : "Write your story here... (Press Enter for a new paragraph)";
+            ? "Section heading..."
+            : block.type === "h3"
+              ? "Subheading..."
+              : block.type === "quote"
+                ? "Write a memorable pull quote..."
+                : "Write your story here... (Press Enter for a new paragraph)";
 
         el.addEventListener("input", () => {
           block.text = el.textContent;
+          block.html = sanitizeRichHtml(el.innerHTML);
           updateReadTime();
         });
 
@@ -736,6 +872,7 @@
     realmToggle.hidden = false;
     publishBtn.hidden = false;
     logoutBtn.hidden = false;
+    if (richBar) richBar.hidden = false;
     renderCover();
     renderBlocks();
     renderOverlays();
@@ -751,6 +888,7 @@
     realmToggle.hidden = true;
     publishBtn.hidden = true;
     logoutBtn.hidden = true;
+    if (richBar) richBar.hidden = true;
     loginPanel.hidden = false;
   };
 
@@ -814,8 +952,11 @@
       if (type === "image") {
         state.blocks.push({ type: "image", url: "", caption: "" });
         renderBlocks();
+      } else if (type === "code") {
+        state.blocks.push({ type: "code", lang: "javascript", code: "" });
+        renderBlocks();
       } else {
-        state.blocks.push({ type, text: "" });
+        state.blocks.push({ type, text: "", html: "" });
         renderBlocks(state.blocks.length - 1);
       }
     });

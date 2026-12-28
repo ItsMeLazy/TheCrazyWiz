@@ -28,7 +28,7 @@ function formatDate(dateStr) {
 
 function sanitizeBlocks(rawBlocks) {
   if (!Array.isArray(rawBlocks)) return [];
-  const allowed = new Set(["p", "h2", "quote", "image", "divider"]);
+  const allowed = new Set(["p", "h2", "h3", "quote", "callout", "code", "image", "divider"]);
   return rawBlocks
     .filter((b) => b && allowed.has(b.type))
     .map((b) => {
@@ -39,13 +39,21 @@ function sanitizeBlocks(rawBlocks) {
           caption: String(b.caption || "").trim(),
         };
       }
+      if (b.type === "code") {
+        return {
+          type: "code",
+          lang: String(b.lang || "javascript").trim().toLowerCase(),
+          code: String(b.code || b.text || ""),
+        };
+      }
       if (b.type === "divider") return { type: "divider" };
       return {
         type: b.type,
         text: String(b.text || "").trim(),
+        html: b.html ? String(b.html) : "",
       };
     })
-    .filter((b) => b.type === "divider" || b.text || b.url);
+    .filter((b) => b.type === "divider" || b.text || b.html || b.url || b.code);
 }
 
 function sanitizeOverlays(rawOverlays) {

@@ -1,6 +1,19 @@
-/* Learn Page Customizer & Live Chapter/Sub-Chapter Studio inside /admin */
+/* Learn Page Customizer & Recursive Live Chapter/Sub-Chapter Studio inside /admin */
 window.CrazyWizLearnAdmin = (() => {
   const { makeThumb, escapeHtml } = window.CrazyWizBlogs;
+  const { sanitizeRichHtml } = window.CrazyWizRich;
+
+  const CODE_LANGS = [
+    ["javascript", "JavaScript"],
+    ["typescript", "TypeScript"],
+    ["html", "HTML"],
+    ["css", "CSS"],
+    ["python", "Python"],
+    ["json", "JSON"],
+    ["bash", "Bash"],
+    ["sql", "SQL"],
+    ["plaintext", "Plain Text"],
+  ];
 
   const learnCount = document.getElementById("learn-count");
   const overviewEl = document.getElementById("learn-overview");
@@ -28,7 +41,7 @@ window.CrazyWizLearnAdmin = (() => {
 
   let projects = [];
   let activeProject = null;
-  let activeRef = { cIdx: 0, sIdx: -1 }; // sIdx = -1 means chapter itself; >= 0 means subchapter
+  let activePath = [0]; // Recursive index path e.g. [0], [0, 1], [0, 1, 0]
   let pendingMediaCb = null;
 
   const showToast = (html, isError = false) => {
@@ -89,6 +102,35 @@ window.CrazyWizLearnAdmin = (() => {
     }
   });
 
+  // Recursive tree helpers
+  const countNodes = (list) =>
+    (list || []).reduce((acc, item) => acc + 1 + countNodes(item.subchapters), 0);
+
+  const getNodeByPath = (pathArr) => {
+    if (!activeProject || !Array.isArray(activeProject.chapters)) return null;
+    let list = activeProject.chapters;
+    let node = null;
+    for (let i = 0; i < pathArr.length; i++) {
+      node = list && list[pathArr[i]];
+      if (!node) return null;
+      list = node.subchapters || [];
+    }
+    return node;
+  };
+
+  const getParentListByPath = (pathArr) => {
+    if (pathArr.length <= 1) return activeProject.chapters;
+    const parent = getNodeByPath(pathArr.slice(0, -1));
+    if (!parent) return null;
+    if (!Array.isArray(parent.subchapters)) parent.subchapters = [];
+    return parent.subchapters;
+  };
+
+  const pathEquals = (a, b) =>
+    a.length === b.length && a.every((v, idx) => v === b[idx]);
+
+  const formatPathLabel = (pathArr) => pathArr.map((i) => i + 1).join(".");
+
   // =========================================================================
   // Overview: Categories Dropdown + Grouped Project Cards
   // =========================================================================
@@ -116,7 +158,7 @@ window.CrazyWizLearnAdmin = (() => {
 
     const groups = new Map();
     projects.forEach((p) => {
-      const key = `${p.realm === "creative" ? "Creative" : "Dev"} · ${p.category || "General"}`;
+      const key = `${p.realm === "creative" ? "Creative" : "Dev"} \u00b7 ${p.category || "General"}`;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(p);
     });
@@ -125,7 +167,7 @@ window.CrazyWizLearnAdmin = (() => {
       .map(([groupTitle, list]) => {
         const cards = list
           .map((p) => {
-            const chCount = (p.chapters || []).length;
+            const totalLessons = countNodes(p.chapters);
             const bg =
               p.coverUrl && (/^https?:\/\//i.test(p.coverUrl) || p.coverUrl.startsWith("/"))
                 ? `<img src="${escapeHtml(p.coverUrl)}" alt="" />`
@@ -136,7 +178,7 @@ window.CrazyWizLearnAdmin = (() => {
                 <button type="button" class="learn-admin-card__del" data-del-proj="${escapeHtml(p.id)}" title="Delete project">&times;</button>
                 <div class="learn-admin-card__foot">
                   <span class="learn-admin-card__name">${escapeHtml(p.title)}</span>
-                  <span class="learn-admin-card__meta">${chCount} ${chCount === 1 ? "chapter" : "chapters"} · click to edit</span>
+                  <span class="learn-admin-card__meta">${totalLessons} ${totalLessons === 1 ? "lesson" : "lessons"} \u00b7 click to edit</span>
                 </div>
               </div>
             `;
@@ -178,17 +220,8 @@ window.CrazyWizLearnAdmin = (() => {
   };
 
   // =========================================================================
-  // Live Chapter & Sub-Chapter Editor
+  // Live Recursive Chapter & Sub-Chapter Editor
   // =========================================================================
-  const getCurrentLesson = () => {
-    if (!activeProject || !activeProject.chapters || !activeProject.chapters.length) return null;
-    const ch = activeProject.chapters[activeRef.cIdx] || activeProject.chapters[0];
-    if (activeRef.sIdx >= 0 && ch.subchapters && ch.subchapters[activeRef.sIdx]) {
-      return ch.subchapters[activeRef.sIdx];
-    }
-    return ch;
-  };
-
   const renderVideoPreview = (url) => {
     if (!url) {
       videoPreview.innerHTML = "";
@@ -206,75 +239,72 @@ window.CrazyWizLearnAdmin = (() => {
     videoPreview.hidden = false;
   };
 
-  const renderSidebarTree = () => {
-    if (!activeProject) return;
-    sidebarTree.innerHTML = "";
+  const renderTreeNodes = (nodes, parentPath) => {
+    (nodes || []).forEach((node, idx) => {
+      const myPath = [...parentPath, idx];
+      const depth = myPath.length - 1;
+      const isActive = pathEquals(myPath, activePath);
+      const numLabel = formatPathLabel(myPath);
 
-    (activeProject.chapters || []).forEach((ch, cIdx) => {
-      const isChActive = activeRef.cIdx === cIdx && activeRef.sIdx === -1;
       const row = document.createElement("div");
-      row.className = `learn-tree-row${isChActive ? " is-active" : ""}`;
+      row.className = `learn-tree-row${depth > 0 ? " learn-tree-row--sub" : ""}${isActive ? " is-active" : ""}`;
+      if (depth > 0) {
+        row.style.marginLeft = `${Math.min(depth, 5) * 14}px`;
+      }
       row.innerHTML = `
-        <button type="button" class="learn-tree-select" data-sel-ch>${cIdx + 1}. ${escapeHtml(ch.title || "Untitled Chapter")}</button>
-        <button type="button" class="learn-tree-mini" data-add-sub title="Add sub-chapter">+</button>
-        <button type="button" class="learn-tree-mini learn-tree-mini--del" data-del-ch title="Delete chapter">&times;</button>
+        <button type="button" class="learn-tree-select" data-sel-node>${numLabel}. ${escapeHtml(node.title || "Untitled")}</button>
+        <button type="button" class="learn-tree-mini" data-add-child title="Add nested sub-chapter">+</button>
+        <button type="button" class="learn-tree-mini learn-tree-mini--del" data-del-node title="Delete">&times;</button>
       `;
 
-      row.querySelector("[data-sel-ch]").addEventListener("click", () => {
-        activeRef = { cIdx, sIdx: -1 };
+      row.querySelector("[data-sel-node]").addEventListener("click", () => {
+        activePath = myPath;
         renderLessonEditor();
       });
 
-      // Clicking + beside an existing chapter creates a new sub-chapter & opens its live page
-      row.querySelector("[data-add-sub]").addEventListener("click", (e) => {
+      // EVERY chapter AND sub-chapter has a + button to add a nested child!
+      row.querySelector("[data-add-child]").addEventListener("click", (e) => {
         e.stopPropagation();
-        if (!Array.isArray(ch.subchapters)) ch.subchapters = [];
-        ch.subchapters.push({
+        if (!Array.isArray(node.subchapters)) node.subchapters = [];
+        const nextNum = `${numLabel}.${node.subchapters.length + 1}`;
+        node.subchapters.push({
           id: `sub-${Date.now().toString(36)}`,
-          title: `Sub-chapter ${cIdx + 1}.${ch.subchapters.length + 1}`,
+          title: `Section ${nextNum}`,
           videoUrl: "",
-          blocks: [{ type: "p", text: "" }],
+          blocks: [{ type: "p", text: "", html: "" }],
+          subchapters: [],
         });
-        activeRef = { cIdx, sIdx: ch.subchapters.length - 1 };
+        activePath = [...myPath, node.subchapters.length - 1];
         renderLessonEditor(true);
       });
 
-      row.querySelector("[data-del-ch]").addEventListener("click", (e) => {
+      row.querySelector("[data-del-node]").addEventListener("click", (e) => {
         e.stopPropagation();
-        if (activeProject.chapters.length <= 1) return;
-        activeProject.chapters.splice(cIdx, 1);
-        activeRef = { cIdx: Math.max(0, cIdx - 1), sIdx: -1 };
+        const parentList = getParentListByPath(myPath);
+        if (!parentList) return;
+        if (myPath.length === 1 && parentList.length <= 1) return;
+        parentList.splice(idx, 1);
+        activePath =
+          myPath.length > 1 ? myPath.slice(0, -1) : [Math.max(0, idx - 1)];
         renderLessonEditor();
       });
 
       sidebarTree.appendChild(row);
-
-      (ch.subchapters || []).forEach((sub, sIdx) => {
-        const isSubActive = activeRef.cIdx === cIdx && activeRef.sIdx === sIdx;
-        const subRow = document.createElement("div");
-        subRow.className = `learn-tree-row learn-tree-row--sub${isSubActive ? " is-active" : ""}`;
-        subRow.innerHTML = `
-          <button type="button" class="learn-tree-select" data-sel-sub>${cIdx + 1}.${sIdx + 1} ${escapeHtml(sub.title || "Untitled Sub-chapter")}</button>
-          <button type="button" class="learn-tree-mini learn-tree-mini--del" data-del-sub title="Delete sub-chapter">&times;</button>
-        `;
-        subRow.querySelector("[data-sel-sub]").addEventListener("click", () => {
-          activeRef = { cIdx, sIdx };
-          renderLessonEditor();
-        });
-        subRow.querySelector("[data-del-sub]").addEventListener("click", (e) => {
-          e.stopPropagation();
-          ch.subchapters.splice(sIdx, 1);
-          activeRef = { cIdx, sIdx: -1 };
-          renderLessonEditor();
-        });
-        sidebarTree.appendChild(subRow);
-      });
+      if (Array.isArray(node.subchapters) && node.subchapters.length > 0) {
+        renderTreeNodes(node.subchapters, myPath);
+      }
     });
+  };
+
+  const renderSidebarTree = () => {
+    if (!activeProject) return;
+    sidebarTree.innerHTML = "";
+    renderTreeNodes(activeProject.chapters || [], []);
   };
 
   const renderLessonBlocks = (lesson, focusIdx = -1) => {
     if (!Array.isArray(lesson.blocks) || lesson.blocks.length === 0) {
-      lesson.blocks = [{ type: "p", text: "" }];
+      lesson.blocks = [{ type: "p", text: "", html: "" }];
     }
     lessonBlocksEl.innerHTML = "";
 
@@ -302,7 +332,7 @@ window.CrazyWizLearnAdmin = (() => {
         renderLessonBlocks(lesson);
       });
       tools.querySelector('[data-act="del"]').addEventListener("click", () => {
-        if (lesson.blocks.length === 1) lesson.blocks[0] = { type: "p", text: "" };
+        if (lesson.blocks.length === 1) lesson.blocks[0] = { type: "p", text: "", html: "" };
         else lesson.blocks.splice(index, 1);
         renderLessonBlocks(lesson);
       });
@@ -344,27 +374,102 @@ window.CrazyWizLearnAdmin = (() => {
           });
         }
         wrap.appendChild(imgBox);
+      } else if (block.type === "code") {
+        const codeBox = document.createElement("div");
+        codeBox.className = "editor-block__code";
+        const langOptions = CODE_LANGS.map(
+          ([val, label]) =>
+            `<option value="${val}"${(block.lang || "javascript") === val ? " selected" : ""}>${label}</option>`
+        ).join("");
+        codeBox.innerHTML = `
+          <div class="editor-block__code-bar">
+            <select class="editor-code-lang" aria-label="Code language">${langOptions}</select>
+            <button type="button" class="editor-code-copy">Copy</button>
+          </div>
+          <textarea class="editor-code-textarea" placeholder="Paste or type your code snippet here..." spellcheck="false">${escapeHtml(block.code || "")}</textarea>
+          <pre class="editor-code-preview"><code class="language-${escapeHtml(block.lang || "javascript")}"></code></pre>
+        `;
+        const langSel = codeBox.querySelector(".editor-code-lang");
+        const ta = codeBox.querySelector(".editor-code-textarea");
+        const copyBtn = codeBox.querySelector(".editor-code-copy");
+        const previewCode = codeBox.querySelector(".editor-code-preview code");
+
+        const syncHighlight = () => {
+          delete previewCode.dataset.highlighted;
+          previewCode.className = `language-${block.lang || "javascript"}`;
+          previewCode.textContent = block.code || "";
+          if (window.hljs) {
+            try {
+              window.hljs.highlightElement(previewCode);
+            } catch {}
+          }
+        };
+
+        langSel.addEventListener("change", () => {
+          block.lang = langSel.value;
+          syncHighlight();
+        });
+        ta.addEventListener("input", () => {
+          block.code = ta.value;
+          syncHighlight();
+        });
+        copyBtn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(block.code || "");
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+        });
+        syncHighlight();
+        wrap.appendChild(codeBox);
+      } else if (block.type === "callout") {
+        const box = document.createElement("div");
+        box.className = "editor-block__callout";
+        box.innerHTML = `<span class="editor-block__callout-icon" aria-hidden="true">&#10022;</span>`;
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "editable-field editor-block__callout-body";
+        bodyEl.contentEditable = "true";
+        bodyEl.dataset.placeholder = "Highlight an important note, tip, or commentary...";
+        if (block.html) bodyEl.innerHTML = sanitizeRichHtml(block.html);
+        else bodyEl.textContent = block.text || "";
+
+        bodyEl.addEventListener("input", () => {
+          block.text = bodyEl.textContent;
+          block.html = sanitizeRichHtml(bodyEl.innerHTML);
+        });
+        box.appendChild(bodyEl);
+        wrap.appendChild(box);
+        if (index === focusIdx) setTimeout(() => bodyEl.focus(), 0);
       } else {
-        const tag = block.type === "h2" ? "h2" : block.type === "quote" ? "blockquote" : "p";
+        const tag =
+          block.type === "h2"
+            ? "h2"
+            : block.type === "h3"
+              ? "h3"
+              : block.type === "quote"
+                ? "blockquote"
+                : "p";
         const el = document.createElement(tag);
         el.className = `editable-field editor-block__${block.type}`;
         el.contentEditable = "true";
-        el.textContent = block.text || "";
+        if (block.html) el.innerHTML = sanitizeRichHtml(block.html);
+        else el.textContent = block.text || "";
         el.dataset.placeholder =
           block.type === "h2"
-            ? "Subheading..."
-            : block.type === "quote"
-              ? "Key takeaway or quote..."
-              : "Write lesson notes here... (Press Enter for a new paragraph)";
+            ? "Heading..."
+            : block.type === "h3"
+              ? "Subheading..."
+              : block.type === "quote"
+                ? "Key takeaway or quote..."
+                : "Write lesson notes here... (Press Enter for a new paragraph)";
 
         el.addEventListener("input", () => {
           block.text = el.textContent;
+          block.html = sanitizeRichHtml(el.innerHTML);
         });
 
         el.addEventListener("keydown", (e) => {
           if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
-            lesson.blocks.splice(index + 1, 0, { type: "p", text: "" });
+            lesson.blocks.splice(index + 1, 0, { type: "p", text: "", html: "" });
             renderLessonBlocks(lesson, index + 1);
           } else if (e.key === "Backspace" && !el.textContent.trim() && lesson.blocks.length > 1) {
             e.preventDefault();
@@ -383,13 +488,10 @@ window.CrazyWizLearnAdmin = (() => {
 
   const renderLessonEditor = (focusTitle = false) => {
     renderSidebarTree();
-    const lesson = getCurrentLesson();
+    const lesson = getNodeByPath(activePath);
     if (!lesson) return;
 
-    lessonKicker.textContent =
-      activeRef.sIdx >= 0
-        ? `Chapter ${activeRef.cIdx + 1}.${activeRef.sIdx + 1}`
-        : `Chapter ${activeRef.cIdx + 1}`;
+    lessonKicker.textContent = `Chapter ${formatPathLabel(activePath)}`;
     lessonTitle.textContent = lesson.title || "";
     videoUrlInput.value = lesson.videoUrl || "";
     renderVideoPreview(lesson.videoUrl || "");
@@ -401,10 +503,10 @@ window.CrazyWizLearnAdmin = (() => {
     activeProject = JSON.parse(JSON.stringify(project));
     if (!Array.isArray(activeProject.chapters) || activeProject.chapters.length === 0) {
       activeProject.chapters = [
-        { id: "ch-1", title: "Introduction", videoUrl: "", blocks: [{ type: "p", text: "" }], subchapters: [] },
+        { id: "ch-1", title: "Introduction", videoUrl: "", blocks: [{ type: "p", text: "", html: "" }], subchapters: [] },
       ];
     }
-    activeRef = { cIdx: 0, sIdx: -1 };
+    activePath = [0];
     document.body.setAttribute("data-realm", activeProject.realm || "dev");
 
     projTitleInput.value = activeProject.title || "";
@@ -420,14 +522,14 @@ window.CrazyWizLearnAdmin = (() => {
   // Wire UI Events
   // =========================================================================
   lessonTitle.addEventListener("input", () => {
-    const lesson = getCurrentLesson();
+    const lesson = getNodeByPath(activePath);
     if (!lesson) return;
     lesson.title = lessonTitle.textContent;
     renderSidebarTree();
   });
 
   videoUrlInput.addEventListener("input", () => {
-    const lesson = getCurrentLesson();
+    const lesson = getNodeByPath(activePath);
     if (!lesson) return;
     lesson.videoUrl = videoUrlInput.value.trim();
     renderVideoPreview(lesson.videoUrl);
@@ -435,7 +537,7 @@ window.CrazyWizLearnAdmin = (() => {
 
   document.getElementById("learn-video-upload-btn").addEventListener("click", () => {
     pickMedia("video/mp4,video/webm", (url) => {
-      const lesson = getCurrentLesson();
+      const lesson = getNodeByPath(activePath);
       if (!lesson) return;
       lesson.videoUrl = url;
       videoUrlInput.value = url;
@@ -444,7 +546,7 @@ window.CrazyWizLearnAdmin = (() => {
   });
 
   videoClearBtn.addEventListener("click", () => {
-    const lesson = getCurrentLesson();
+    const lesson = getNodeByPath(activePath);
     if (!lesson) return;
     lesson.videoUrl = "";
     videoUrlInput.value = "";
@@ -457,23 +559,26 @@ window.CrazyWizLearnAdmin = (() => {
       id: `ch-${Date.now().toString(36)}`,
       title: `Chapter ${activeProject.chapters.length + 1}`,
       videoUrl: "",
-      blocks: [{ type: "p", text: "" }],
+      blocks: [{ type: "p", text: "", html: "" }],
       subchapters: [],
     });
-    activeRef = { cIdx: activeProject.chapters.length - 1, sIdx: -1 };
+    activePath = [activeProject.chapters.length - 1];
     renderLessonEditor(true);
   });
 
   document.querySelectorAll("[data-learn-add-block]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const lesson = getCurrentLesson();
+      const lesson = getNodeByPath(activePath);
       if (!lesson) return;
       const type = btn.getAttribute("data-learn-add-block");
       if (type === "image") {
         lesson.blocks.push({ type: "image", url: "", caption: "" });
         renderLessonBlocks(lesson);
+      } else if (type === "code") {
+        lesson.blocks.push({ type: "code", lang: "javascript", code: "" });
+        renderLessonBlocks(lesson);
       } else {
-        lesson.blocks.push({ type, text: "" });
+        lesson.blocks.push({ type, text: "", html: "" });
         renderLessonBlocks(lesson, lesson.blocks.length - 1);
       }
     });
@@ -511,7 +616,6 @@ window.CrazyWizLearnAdmin = (() => {
     }
   });
 
-  // New Project Creation Form
   document.getElementById("learn-new-toggle-btn").addEventListener("click", () => {
     createForm.hidden = !createForm.hidden;
   });
@@ -575,9 +679,7 @@ window.CrazyWizLearnAdmin = (() => {
       projects = Array.isArray(json.projects) ? json.projects : [];
       if (renderList) renderOverview();
       else learnCount.textContent = String(projects.length);
-    } catch {
-      // Ignore network error
-    }
+    } catch {}
   };
 
   return { refresh };
