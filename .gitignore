@@ -3,6 +3,7 @@ node_modules/
 .env
 .env.local
 data/blogs.json
+data/learn.json
 data/subscribers.json
 data/uploads/
 __pycache__/

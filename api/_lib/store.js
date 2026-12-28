@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 
 const DEFAULT_BLOGS_PATH = path.join(process.cwd(), "data", "default-blogs.json");
+const DEFAULT_LEARN_PATH = path.join(process.cwd(), "data", "default-learn.json");
 const TMP_DIR = "/tmp/thecrazywiz-data";
 
 function getStorageMode() {
@@ -112,10 +113,56 @@ async function saveSubscribers(subscribers) {
   fs.writeFileSync(file, JSON.stringify(subscribers, null, 2), "utf8");
 }
 
+function readSeedLearn() {
+  try {
+    return require("../../data/default-learn.json");
+  } catch {
+    try {
+      return JSON.parse(fs.readFileSync(DEFAULT_LEARN_PATH, "utf8"));
+    } catch {
+      return [];
+    }
+  }
+}
+
+async function getLearnProjects() {
+  if (getStorageMode() === "blob") {
+    try {
+      const fromBlob = await readJsonFromBlob("thecrazywiz/learn.json");
+      if (Array.isArray(fromBlob)) return fromBlob;
+    } catch {
+      // Fall through to seed
+    }
+    return readSeedLearn();
+  }
+
+  const file = localFilePath("learn.json");
+  if (fs.existsSync(file)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      // Ignore corrupt local file
+    }
+  }
+  return readSeedLearn();
+}
+
+async function saveLearnProjects(projects) {
+  if (getStorageMode() === "blob") {
+    await writeJsonToBlob("thecrazywiz/learn.json", projects);
+    return;
+  }
+  const file = localFilePath("learn.json");
+  fs.writeFileSync(file, JSON.stringify(projects, null, 2), "utf8");
+}
+
 module.exports = {
   getStorageMode,
   getBlogs,
   saveBlogs,
   getSubscribers,
   saveSubscribers,
+  getLearnProjects,
+  saveLearnProjects,
 };

@@ -249,7 +249,9 @@
   if (resetBtn) resetBtn.addEventListener("click", resetFilters);
   if (emptyResetBtn) emptyResetBtn.addEventListener("click", resetFilters);
 
-  // Wire Fun / News / Projects / Commissions navbar links to current realm
+  // Wire Learn & Fun / News / Projects / Commissions navbar links to current realm
+  const learnNav = document.getElementById("nav-learn-link");
+  if (learnNav) learnNav.href = `learn.html?realm=${encodeURIComponent(realm)}`;
   document.querySelectorAll("[data-realm-section]").forEach((link) => {
     const sec = link.getAttribute("data-realm-section");
     link.href = `realm.html?realm=${encodeURIComponent(realm)}&section=${encodeURIComponent(sec)}`;

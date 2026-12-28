@@ -18,6 +18,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(ROOT, "data")
 SEED_BLOGS = os.path.join(DATA_DIR, "default-blogs.json")
 LOCAL_BLOGS = os.path.join(DATA_DIR, "blogs.json")
+SEED_LEARN = os.path.join(DATA_DIR, "default-learn.json")
+LOCAL_LEARN = os.path.join(DATA_DIR, "learn.json")
 LOCAL_SUBS = os.path.join(DATA_DIR, "subscribers.json")
 
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "crazywiz-dev")
@@ -45,6 +47,12 @@ def get_blogs():
     if os.path.exists(LOCAL_BLOGS):
         return read_json(LOCAL_BLOGS, [])
     return read_json(SEED_BLOGS, [])
+
+
+def get_learn():
+    if os.path.exists(LOCAL_LEARN):
+        return read_json(LOCAL_LEARN, [])
+    return read_json(SEED_LEARN, [])
 
 
 def get_subs():
@@ -126,8 +134,26 @@ class Handler(SimpleHTTPRequestHandler):
                 blogs = [b for b in blogs if b.get("realm") == qs["realm"][0]]
             return self.send_json(200, {"blogs": blogs})
 
+        if path == "/api/learn":
+            projects = get_learn()
+            if "id" in qs:
+                match = next((p for p in projects if p.get("id") == qs["id"][0]), None)
+                if not match:
+                    return self.send_json(404, {"error": "Project not found"})
+                return self.send_json(200, {"project": match})
+            if "realm" in qs and qs["realm"][0] in ("creative", "dev"):
+                projects = [p for p in projects if p.get("realm") == qs["realm"][0]]
+            return self.send_json(200, {"projects": projects})
+
         # Clean URL rewrites matching vercel.json
-        rewrites = {"/dev": "/dev.html", "/blogs": "/blogs.html", "/blog": "/blog.html"}
+        rewrites = {
+            "/dev": "/dev.html",
+            "/admin": "/dev.html",
+            "/blogs": "/blogs.html",
+            "/blog": "/blog.html",
+            "/learn": "/learn.html",
+            "/course": "/course.html",
+        }
         if path in rewrites:
             self.path = rewrites[path] + (f"?{parsed.query}" if parsed.query else "")
 
@@ -233,11 +259,60 @@ class Handler(SimpleHTTPRequestHandler):
             write_json(LOCAL_BLOGS, blogs)
             return self.send_json(201, {"ok": True, "blog": new_post})
 
+        if path == "/api/learn":
+            if not self.is_authed():
+                return self.send_json(401, {"error": "Unauthorized"})
+            realm = "creative" if body.get("realm") == "creative" else "dev"
+            title = str(body.get("title", "")).strip()
+            category = str(body.get("category", "")).strip() or "General"
+            if not title:
+                return self.send_json(400, {"error": "Topic / project name is required."})
+            slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:48] or "topic"
+            proj_id = f"l-{realm}-{slug}-{int(time.time()) % 10000}"
+            chapters = body.get("chapters") if isinstance(body.get("chapters"), list) and body.get("chapters") else [
+                {"id": "ch-1", "title": "Introduction", "videoUrl": "", "blocks": [{"type": "p", "text": ""}], "subchapters": []}
+            ]
+            new_proj = {
+                "id": proj_id,
+                "realm": realm,
+                "title": title,
+                "category": category,
+                "coverUrl": str(body.get("coverUrl", "")).strip(),
+                "motif": str(body.get("motif") or ("code" if realm == "dev" else "palette")),
+                "chapters": chapters,
+                "createdAt": datetime.utcnow().isoformat() + "Z",
+            }
+            projects = get_learn()
+            projects.insert(0, new_proj)
+            write_json(LOCAL_LEARN, projects)
+            return self.send_json(201, {"ok": True, "project": new_proj})
+
         return self.send_json(404, {"error": "Not found"})
 
     def do_PUT(self):
         parsed = urlparse(self.path)
         qs = parse_qs(parsed.query)
+        if parsed.path == "/api/learn":
+            if not self.is_authed():
+                return self.send_json(401, {"error": "Unauthorized"})
+            proj_id = qs.get("id", [""])[0]
+            body = self.read_body()
+            projects = get_learn()
+            idx = next((i for i, p in enumerate(projects) if p.get("id") == proj_id), -1)
+            if idx == -1:
+                return self.send_json(404, {"error": "Project not found"})
+            existing = projects[idx]
+            existing.update({
+                "realm": body.get("realm") if body.get("realm") in ("creative", "dev") else existing.get("realm", "dev"),
+                "title": str(body.get("title") or existing.get("title", "")).strip(),
+                "category": str(body.get("category") or existing.get("category", "General")).strip(),
+                "coverUrl": str(body.get("coverUrl", existing.get("coverUrl", ""))).strip(),
+                "motif": str(body.get("motif") or existing.get("motif", "code")),
+                "chapters": body.get("chapters") if isinstance(body.get("chapters"), list) else existing.get("chapters", []),
+                "updatedAt": datetime.utcnow().isoformat() + "Z",
+            })
+            write_json(LOCAL_LEARN, projects)
+            return self.send_json(200, {"ok": True, "project": existing})
         if parsed.path == "/api/blogs":
             if not self.is_authed():
                 return self.send_json(401, {"error": "Unauthorized"})
@@ -295,6 +370,16 @@ class Handler(SimpleHTTPRequestHandler):
             if len(next_blogs) == len(blogs):
                 return self.send_json(404, {"error": "Blog not found"})
             write_json(LOCAL_BLOGS, next_blogs)
+            return self.send_json(200, {"ok": True})
+        if parsed.path == "/api/learn":
+            if not self.is_authed():
+                return self.send_json(401, {"error": "Unauthorized"})
+            proj_id = qs.get("id", [""])[0]
+            projects = get_learn()
+            next_projects = [p for p in projects if p.get("id") != proj_id]
+            if len(next_projects) == len(projects):
+                return self.send_json(404, {"error": "Project not found"})
+            write_json(LOCAL_LEARN, next_projects)
             return self.send_json(200, {"ok": True})
         return self.send_json(404, {"error": "Not found"})
 

@@ -17,7 +17,9 @@
       a.href =
         key === "blogs"
           ? `blogs.html?realm=${realm}`
-          : `realm.html?realm=${realm}&section=${key}`;
+          : key === "learn"
+            ? `learn.html?realm=${realm}`
+            : `realm.html?realm=${realm}&section=${key}`;
       const isActive = key === section;
       a.classList.toggle("is-active", isActive);
       if (isActive) a.setAttribute("aria-current", "page");

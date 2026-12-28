@@ -29,9 +29,12 @@
 
       <!-- Studio Tabs (visible when logged in) -->
       <nav class="studio-tabs" id="studio-tabs" aria-label="Studio Sections" hidden>
-        <button type="button" class="studio-tab is-active" data-tab="write">Write</button>
+        <button type="button" class="studio-tab is-active" data-tab="write">Write Blog</button>
         <button type="button" class="studio-tab" data-tab="posts">
           Published (<span id="blogs-count">0</span>)
+        </button>
+        <button type="button" class="studio-tab" data-tab="learn">
+          Learn (<span id="learn-count">0</span>)
         </button>
         <button type="button" class="studio-tab" data-tab="subscribers">
           Newsletter (<span id="subs-count">0</span>)
@@ -279,7 +282,144 @@
       </div>
     </section>
 
-    <!-- TAB 3: Newsletter Registrations -->
+    <!-- TAB 3: Learn Page Customizer & Live Chapter Studio -->
+    <section id="tab-learn" class="studio-tab-panel" hidden>
+      <!-- Overview: Projects grouped by Category + Create New Project -->
+      <div id="learn-overview" class="studio-manage">
+        <div class="manage-card">
+          <div class="manage-card__head">
+            <div>
+              <h2>Learn Projects &amp; Categories</h2>
+              <p class="learn-admin-sub">Click any project card to open its live chapter &amp; lesson editor.</p>
+            </div>
+            <div class="manage-card__actions">
+              <button type="button" class="studio-btn studio-btn--ghost" id="learn-refresh-btn">Refresh</button>
+              <button type="button" class="studio-btn studio-btn--primary" id="learn-new-toggle-btn">+ New Project</button>
+            </div>
+          </div>
+
+          <!-- Inline Create New Learn Project Form -->
+          <form id="learn-create-form" class="learn-create-box" hidden>
+            <div class="learn-create-grid">
+              <div>
+                <label class="learn-field-label" for="learn-new-title">Topic / Project Name</label>
+                <input id="learn-new-title" type="text" class="studio-input" placeholder="e.g. Interactive SVG Basics" required />
+              </div>
+              <div>
+                <label class="learn-field-label" for="learn-new-realm">Realm</label>
+                <select id="learn-new-realm" class="studio-input">
+                  <option value="dev">Dev</option>
+                  <option value="creative">Creative</option>
+                </select>
+              </div>
+              <div>
+                <label class="learn-field-label" for="learn-new-cat-select">Category</label>
+                <select id="learn-new-cat-select" class="studio-input"></select>
+              </div>
+              <div id="learn-new-cat-custom-wrap" hidden>
+                <label class="learn-field-label" for="learn-new-cat-custom">New Category Name</label>
+                <input id="learn-new-cat-custom" type="text" class="studio-input" placeholder="e.g. Animation Labs" />
+              </div>
+              <div>
+                <label class="learn-field-label" for="learn-new-motif">Default Card Motif</label>
+                <select id="learn-new-motif" class="studio-input">
+                  <option value="code">Code Window</option>
+                  <option value="svg">SVG Curve</option>
+                  <option value="wind">Wind Strokes</option>
+                  <option value="deploy">Deploy Triangle</option>
+                  <option value="palette">Color Palette</option>
+                  <option value="motion">Motion Arc</option>
+                  <option value="type">Typography</option>
+                  <option value="sketch">Sketchbook</option>
+                </select>
+              </div>
+              <div>
+                <label class="learn-field-label" for="learn-new-cover">Card Background Image (optional)</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="learn-new-cover" type="url" class="studio-input" style="margin-bottom:0;" placeholder="https://... or upload" />
+                  <button type="button" class="cover-ctrl-btn" id="learn-new-cover-upload">Upload</button>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+              <button type="button" class="studio-btn studio-btn--ghost" id="learn-create-cancel">Cancel</button>
+              <button type="submit" class="studio-btn studio-btn--primary" id="learn-create-submit">Create &amp; Edit Chapters &rarr;</button>
+            </div>
+          </form>
+
+          <!-- Existing Learn Projects Grid -->
+          <div id="learn-admin-sections" class="learn-admin-sections"></div>
+        </div>
+      </div>
+
+      <!-- Live Chapter & Sub-Chapter Editor (3-part structure: Top Bar + Left Chapters Sidebar + Right Live Page) -->
+      <div id="learn-editor" class="learn-editor-wrap" hidden>
+        <div class="learn-editor-bar">
+          <div class="learn-editor-bar__left">
+            <button type="button" class="studio-btn studio-btn--ghost" id="learn-back-btn">&larr; All Projects</button>
+            <input type="text" id="learn-edit-proj-title" class="learn-proj-title-input" aria-label="Project title" />
+            <input type="text" id="learn-edit-proj-cat" class="learn-proj-cat-input" aria-label="Category" placeholder="Category" />
+          </div>
+          <div class="learn-editor-bar__right">
+            <a href="#" target="_blank" id="learn-view-live" class="studio-btn studio-btn--ghost" style="text-decoration:none;">View Live &rarr;</a>
+            <button type="button" class="studio-btn studio-btn--primary" id="learn-save-btn">Save Course</button>
+          </div>
+        </div>
+
+        <div class="learn-editor-grid">
+          <!-- Left Sidebar: Chapters + Sub-chapters with + buttons -->
+          <aside class="learn-sidebar" aria-label="Chapters Sidebar">
+            <div class="learn-sidebar__head">
+              <span>Chapters</span>
+              <button type="button" class="learn-plus-btn" id="add-chapter-btn" title="Add new chapter">+</button>
+            </div>
+            <div id="learn-sidebar-tree" class="learn-sidebar-tree"></div>
+          </aside>
+
+          <!-- Right Live Editable Lesson Page -->
+          <div class="learn-lesson-canvas">
+            <span class="article-realm-badge" id="learn-lesson-kicker">Chapter 1</span>
+
+            <h1
+              id="learn-lesson-title"
+              class="article-title editable-field"
+              contenteditable="true"
+              data-placeholder="Chapter or lesson title..."
+            ></h1>
+
+            <!-- Video Embed / Upload Slot -->
+            <div class="learn-video-box">
+              <div id="learn-video-preview" class="learn-video-preview" hidden></div>
+              <div class="learn-video-controls">
+                <input
+                  type="url"
+                  id="learn-video-url"
+                  class="learn-video-input"
+                  placeholder="Paste YouTube link (youtube.com / youtu.be) or upload a video..."
+                />
+                <button type="button" class="cover-ctrl-btn" id="learn-video-upload-btn">Upload Video</button>
+                <button type="button" class="cover-ctrl-btn" id="learn-video-clear-btn" hidden>Remove</button>
+              </div>
+            </div>
+
+            <!-- Inline Editable Lesson Blocks (Paragraphs, Headings, Quotes, Images) -->
+            <div class="article-prose editor-blocks" id="learn-lesson-blocks"></div>
+
+            <div class="inline-add-strip">
+              <button type="button" class="inline-add-btn" data-learn-add-block="p">+ Paragraph</button>
+              <button type="button" class="inline-add-btn" data-learn-add-block="h2">+ Subheading</button>
+              <button type="button" class="inline-add-btn" data-learn-add-block="quote">+ Quote</button>
+              <button type="button" class="inline-add-btn" data-learn-add-block="image">+ Image / Diagram</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden File Input for Video / Media Uploads -->
+      <input type="file" id="learn-media-input" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,video/mp4,video/webm" hidden />
+    </section>
+
+    <!-- TAB 4: Newsletter Registrations -->
     <section id="tab-subscribers" class="studio-tab-panel studio-manage" hidden>
       <div class="manage-card">
         <div class="manage-card__head">
@@ -307,5 +447,6 @@
 
   <script src="blog-thumbs.js"></script>
   <script src="dev.js"></script>
+  <script src="dev-learn.js"></script>
 </body>
 </html>

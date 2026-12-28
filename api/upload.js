@@ -9,6 +9,8 @@ const ALLOWED_TYPES = new Set([
   "image/webp",
   "image/gif",
   "image/svg+xml",
+  "video/mp4",
+  "video/webm",
 ]);
 
 function sanitizeName(name) {
@@ -34,7 +36,7 @@ module.exports = async function handler(req, res) {
 
   const contentType = String(body.contentType || "image/png").toLowerCase();
   if (!ALLOWED_TYPES.has(contentType)) {
-    return res.status(400).json({ error: "Unsupported image type." });
+    return res.status(400).json({ error: "Unsupported media type. Use PNG/JPG/WebP/GIF/SVG or MP4/WebM." });
   }
 
   const base64 = String(body.dataBase64 || "").replace(/^data:[^;]+;base64,/, "");

@@ -1,0 +1,111 @@
+[
+  {
+    "id": "l-dev-svg-motion",
+    "realm": "dev",
+    "title": "SVG Motion & Wind Physics",
+    "category": "Creative Coding",
+    "coverUrl": "",
+    "motif": "wind",
+    "createdAt": "2026-12-20T12:00:00.000Z",
+    "chapters": [
+      {
+        "id": "ch-1",
+        "title": "Getting Started With SVG Layers",
+        "videoUrl": "",
+        "blocks": [
+          { "type": "p", "text": "SVG is just clean XML code — which means every group, path, and filter can be animated smoothly with CSS and vanilla JavaScript." },
+          { "type": "h2", "text": "Why layer grouping matters" },
+          { "type": "p", "text": "Grouping free-hanging accessories separately from connected clothing prevents seams from tearing apart when wind gusts blow." }
+        ],
+        "subchapters": [
+          {
+            "id": "sub-1-1",
+            "title": "Setting Transform Origins Properly",
+            "videoUrl": "",
+            "blocks": [
+              { "type": "p", "text": "Always pair transform-box: view-box with exact SVG coordinates so pendulums like stars and earrings swing naturally from their attachment point." }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ch-2",
+        "title": "Building a Seamless Displacement Wave",
+        "videoUrl": "",
+        "blocks": [
+          { "type": "p", "text": "Combining feTurbulence, feOffset, and feDisplacementMap creates a continuous cloth ripple across an entire character with zero gaps." }
+        ],
+        "subchapters": []
+      }
+    ]
+  },
+  {
+    "id": "l-dev-vanilla-fullstack",
+    "realm": "dev",
+    "title": "Zero-Framework Full-Stack on Vercel",
+    "category": "Web Foundations",
+    "coverUrl": "",
+    "motif": "deploy",
+    "createdAt": "2026-12-18T12:00:00.000Z",
+    "chapters": [
+      {
+        "id": "ch-1",
+        "title": "Structuring Static Pages + API Routes",
+        "videoUrl": "",
+        "blocks": [
+          { "type": "p", "text": "You don't always need a heavy build pipeline. Plain HTML, CSS, and vanilla JS paired with serverless functions under api/ deploy in seconds." }
+        ],
+        "subchapters": []
+      }
+    ]
+  },
+  {
+    "id": "l-creative-storybook-color",
+    "realm": "creative",
+    "title": "Storybook Color Palettes",
+    "category": "Visual Storytelling",
+    "coverUrl": "",
+    "motif": "palette",
+    "createdAt": "2026-12-19T12:00:00.000Z",
+    "chapters": [
+      {
+        "id": "ch-1",
+        "title": "The 3-Color Anchor Rule",
+        "videoUrl": "",
+        "blocks": [
+          { "type": "p", "text": "Start with one calm sky hue, one warm focal accent, and one grounding shadow tone. Everything else is just tint and breathing room." }
+        ],
+        "subchapters": [
+          {
+            "id": "sub-1-1",
+            "title": "Testing Contrast in Silhouette First",
+            "videoUrl": "",
+            "blocks": [
+              { "type": "p", "text": "Before painting details, check if your main character reads clearly as a pure white or dark silhouette." }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l-creative-character-life",
+    "realm": "creative",
+    "title": "Bringing Characters to Life",
+    "category": "Character & Motion",
+    "coverUrl": "",
+    "motif": "motion",
+    "createdAt": "2026-12-15T12:00:00.000Z",
+    "chapters": [
+      {
+        "id": "ch-1",
+        "title": "Natural Blinks & Micro-Pauses",
+        "videoUrl": "",
+        "blocks": [
+          { "type": "p", "text": "Tiny randomized pauses and occasional double-blinks give a static illustration immediate warmth and presence." }
+        ],
+        "subchapters": []
+      }
+    ]
+  }
+]

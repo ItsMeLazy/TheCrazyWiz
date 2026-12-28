@@ -107,8 +107,13 @@
     });
     document.getElementById("tab-write").hidden = tabName !== "write";
     document.getElementById("tab-posts").hidden = tabName !== "posts";
+    const learnTab = document.getElementById("tab-learn");
+    if (learnTab) learnTab.hidden = tabName !== "learn";
     document.getElementById("tab-subscribers").hidden = tabName !== "subscribers";
     if (tabName !== "write") setTool("select");
+    if (tabName === "learn" && window.CrazyWizLearnAdmin) {
+      window.CrazyWizLearnAdmin.refresh();
+    }
   };
 
   const updateReadTime = () => {
@@ -735,6 +740,9 @@
     renderBlocks();
     renderOverlays();
     await Promise.all([loadBlogs(), loadSubscribers()]);
+    if (window.CrazyWizLearnAdmin) {
+      window.CrazyWizLearnAdmin.refresh();
+    }
   };
 
   const showLogin = () => {
