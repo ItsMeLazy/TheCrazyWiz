@@ -20,8 +20,8 @@
   const prevBtn = document.getElementById("prev-lesson-btn");
   const nextBtn = document.getElementById("next-lesson-btn");
 
-  let flatLessons = [];
-  let currentIndex = 0;
+  let activeProject = null;
+  let activeChapterIdx = 0;
 
   const parseYouTubeId = (url) => {
     if (!url) return null;
@@ -31,53 +31,121 @@
     return m ? m[1] : null;
   };
 
-  const renderVideo = (videoUrl) => {
-    if (!videoUrl) {
-      videoEl.innerHTML = "";
-      videoEl.hidden = true;
-      return;
-    }
+  const renderVideoHtml = (videoUrl) => {
+    if (!videoUrl) return "";
     const ytId = parseYouTubeId(videoUrl);
     if (ytId) {
-      videoEl.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}" title="Lesson video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-      videoEl.hidden = false;
-      return;
+      return `<div class="lesson-video"><iframe src="https://www.youtube.com/embed/${ytId}" title="Lesson video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
     }
-    videoEl.innerHTML = `<video controls preload="metadata" src="${escapeHtml(videoUrl)}"></video>`;
-    videoEl.hidden = false;
+    return `<div class="lesson-video"><video controls preload="metadata" src="${escapeHtml(videoUrl)}"></video></div>`;
   };
 
-  const renderBlocks = (blocks) => {
-    if (!Array.isArray(blocks) || blocks.length === 0) {
-      return `<p style="color:#5d7280;">No written notes for this chapter yet.</p>`;
-    }
+  const renderBlocksHtml = (blocks) => {
+    if (!Array.isArray(blocks) || blocks.length === 0) return "";
     return blocks.map((b) => renderBlockHtml(b, "lesson-figure")).join("");
   };
 
-  const selectLesson = (idx) => {
-    if (idx < 0 || idx >= flatLessons.length) return;
-    currentIndex = idx;
-    const item = flatLessons[idx];
+  /**
+   * Recursively renders all nested subsections (1.1, 1.1.1, ...) directly
+   * inside the same Chapter page with clean anchor IDs for sidebar jumping.
+   */
+  const renderSubsectionsHtml = (nodes, prefixNums, depth) => {
+    if (!Array.isArray(nodes) || nodes.length === 0) return "";
+    return nodes
+      .map((sub, idx) => {
+        const nums = [...prefixNums, idx + 1];
+        const label = nums.join(".");
+        const anchorId = `sec-${nums.join("-")}`;
+        const hTag = depth === 1 ? "h2" : depth === 2 ? "h3" : "h4";
+        const videoHtml = renderVideoHtml(sub.videoUrl);
+        const blocksHtml = renderBlocksHtml(sub.blocks);
+        const childrenHtml = renderSubsectionsHtml(sub.subchapters, nums, depth + 1);
 
-    kickerEl.textContent = item.kicker;
-    lessonTitleEl.textContent = item.lesson.title;
-    renderVideo(item.lesson.videoUrl);
-    proseEl.innerHTML = renderBlocks(item.lesson.blocks);
-    enhanceBlocks(proseEl);
-
-    treeEl.querySelectorAll("[data-flat-idx]").forEach((btn) => {
-      btn.classList.toggle("is-active", Number(btn.getAttribute("data-flat-idx")) === idx);
-    });
-
-    prevBtn.hidden = idx === 0;
-    nextBtn.hidden = idx >= flatLessons.length - 1;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+        return `
+          <section id="${anchorId}" class="chapter-subsection chapter-subsection--depth-${Math.min(depth, 3)}">
+            <${hTag} class="chapter-subsection__heading">
+              <span class="chapter-subsection__num">${label}</span>
+              ${escapeHtml(sub.title || "Untitled Section")}
+            </${hTag}>
+            ${videoHtml}
+            <div class="chapter-subsection__body">${blocksHtml}</div>
+            ${childrenHtml}
+          </section>
+        `;
+      })
+      .join("");
   };
 
-  prevBtn.addEventListener("click", () => selectLesson(currentIndex - 1));
-  nextBtn.addEventListener("click", () => selectLesson(currentIndex + 1));
+  const highlightSidebarItem = (targetKey) => {
+    treeEl.querySelectorAll("[data-nav-key]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-nav-key") === targetKey);
+    });
+  };
+
+  /**
+   * Renders a full Chapter page (its own intro + ALL nested subsections).
+   * If anchorId is provided, smoothly scrolls straight to that subsection!
+   */
+  const selectChapter = (cIdx, anchorId = null) => {
+    const chapters = (activeProject && activeProject.chapters) || [];
+    if (cIdx < 0 || cIdx >= chapters.length) return;
+
+    const changedChapter = cIdx !== activeChapterIdx || !proseEl.innerHTML;
+    activeChapterIdx = cIdx;
+    const ch = chapters[cIdx];
+
+    if (changedChapter) {
+      kickerEl.textContent = `Chapter ${cIdx + 1}`;
+      lessonTitleEl.textContent = ch.title || `Chapter ${cIdx + 1}`;
+
+      // Main chapter video
+      if (ch.videoUrl) {
+        const ytId = parseYouTubeId(ch.videoUrl);
+        videoEl.innerHTML = ytId
+          ? `<iframe src="https://www.youtube.com/embed/${ytId}" title="Chapter video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+          : `<video controls preload="metadata" src="${escapeHtml(ch.videoUrl)}"></video>`;
+        videoEl.hidden = false;
+      } else {
+        videoEl.innerHTML = "";
+        videoEl.hidden = true;
+      }
+
+      const introBlocks = renderBlocksHtml(ch.blocks);
+      const subsectionsHtml = renderSubsectionsHtml(ch.subchapters, [cIdx + 1], 1);
+      proseEl.innerHTML =
+        introBlocks || subsectionsHtml
+          ? `${introBlocks}${subsectionsHtml}`
+          : `<p style="color:#5d7280;">No written notes for this chapter yet.</p>`;
+
+      enhanceBlocks(proseEl);
+
+      prevBtn.textContent =
+        cIdx > 0 ? `\u2190 Ch. ${cIdx}: ${chapters[cIdx - 1].title}` : "\u2190 Previous";
+      nextBtn.textContent =
+        cIdx < chapters.length - 1
+          ? `Ch. ${cIdx + 2}: ${chapters[cIdx + 1].title} \u2192`
+          : "Next \u2192";
+      prevBtn.hidden = cIdx === 0;
+      nextBtn.hidden = cIdx >= chapters.length - 1;
+    }
+
+    if (anchorId) {
+      highlightSidebarItem(anchorId);
+      const targetEl = document.getElementById(anchorId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    } else {
+      highlightSidebarItem(`ch-${cIdx}`);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  prevBtn.addEventListener("click", () => selectChapter(activeChapterIdx - 1));
+  nextBtn.addEventListener("click", () => selectChapter(activeChapterIdx + 1));
 
   const renderCourse = (project) => {
+    activeProject = project;
     const realm = project.realm === "creative" ? "creative" : "dev";
     document.body.setAttribute("data-realm", realm);
     document.title = `${project.title} — Learn | TheCrazyWiz`;
@@ -87,39 +155,62 @@
     catEl.textContent = project.category || "General";
     titleEl.textContent = project.title;
 
-    flatLessons = [];
     const treeHtml = [];
 
-    const walkTree = (nodes, prefixNums, depth) => {
+    const walkSubtree = (nodes, cIdx, prefixNums, depth) => {
       (nodes || []).forEach((node, idx) => {
         const nums = [...prefixNums, idx + 1];
         const label = nums.join(".");
-        const flatIdx = flatLessons.length;
-        flatLessons.push({ kicker: `Chapter ${label}`, lesson: node });
+        const anchorId = `sec-${nums.join("-")}`;
         const padLeft = 12 + Math.min(depth, 5) * 16;
         treeHtml.push(`
-          <button type="button" class="chapter-item${depth > 0 ? " chapter-item--sub" : ""}" style="padding-left:${padLeft}px" data-flat-idx="${flatIdx}">
+          <button
+            type="button"
+            class="chapter-item chapter-item--sub"
+            style="padding-left:${padLeft}px"
+            data-chapter-idx="${cIdx}"
+            data-anchor="${anchorId}"
+            data-nav-key="${anchorId}"
+          >
             <span class="chapter-num">${label}</span>
-            <span>${escapeHtml(node.title)}</span>
+            <span>${escapeHtml(node.title || "Untitled")}</span>
           </button>
         `);
         if (Array.isArray(node.subchapters) && node.subchapters.length > 0) {
-          walkTree(node.subchapters, nums, depth + 1);
+          walkSubtree(node.subchapters, cIdx, nums, depth + 1);
         }
       });
     };
 
-    walkTree(project.chapters || [], [], 0);
-
-    treeEl.innerHTML = treeHtml.join("");
-    treeEl.querySelectorAll("[data-flat-idx]").forEach((btn) => {
-      btn.addEventListener("click", () =>
-        selectLesson(Number(btn.getAttribute("data-flat-idx")))
-      );
+    (project.chapters || []).forEach((ch, cIdx) => {
+      treeHtml.push(`
+        <button
+          type="button"
+          class="chapter-item"
+          data-chapter-idx="${cIdx}"
+          data-nav-key="ch-${cIdx}"
+        >
+          <span class="chapter-num">${cIdx + 1}.</span>
+          <span>${escapeHtml(ch.title || `Chapter ${cIdx + 1}`)}</span>
+        </button>
+      `);
+      if (Array.isArray(ch.subchapters) && ch.subchapters.length > 0) {
+        walkSubtree(ch.subchapters, cIdx, [cIdx + 1], 1);
+      }
     });
 
-    if (flatLessons.length > 0) {
-      selectLesson(0);
+    treeEl.innerHTML = treeHtml.join("");
+    treeEl.querySelectorAll("[data-chapter-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cIdx = Number(btn.getAttribute("data-chapter-idx"));
+        const anchor = btn.getAttribute("data-anchor") || null;
+        selectChapter(cIdx, anchor);
+      });
+    });
+
+    if ((project.chapters || []).length > 0) {
+      activeChapterIdx = -1;
+      selectChapter(0);
     } else {
       lessonTitleEl.textContent = "No chapters yet";
       proseEl.innerHTML = `<p>Check back soon for lessons in this topic!</p>`;
@@ -140,9 +231,7 @@
         const json = await res.json();
         project = json.project || null;
       }
-    } catch {
-      // Fallback to seed JSON
-    }
+    } catch {}
 
     if (!project) {
       try {

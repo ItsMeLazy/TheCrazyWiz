@@ -1701,3 +1701,60 @@ body[data-tool="float-image"] .editor-canvas {
   color: inherit !important;
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
+
+/* Inline Nested Subsections Inside the Same Editable Chapter Page (/admin -> Learn) */
+.learn-subsections-container {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.learn-sub-card {
+  border-top: 1.5px solid var(--line);
+  padding-top: 22px;
+  scroll-margin-top: 132px;
+}
+
+.learn-sub-card--nested {
+  margin-top: 18px;
+  margin-left: 16px;
+  padding-left: 16px;
+  border-top: 1px dashed var(--line);
+  border-left: 2px solid var(--accent-border);
+}
+
+.learn-sub-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.learn-sub-card__num {
+  font-family: var(--font-meta);
+  font-size: 0.8rem;
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.learn-sub-card__title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-weight: 400;
+  color: var(--accent-deep);
+  line-height: 1.18;
+  margin-bottom: 14px;
+  padding: 2px 4px;
+}
+
+.learn-sub-card--nested .learn-sub-card__title {
+  font-family: var(--font-ui);
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-weight: 600;
+  color: var(--ink);
+}

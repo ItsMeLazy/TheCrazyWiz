@@ -387,6 +387,53 @@ body.course-body {
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
+/* Nested Subsections Rendered Inline Inside the Same Chapter Page */
+.chapter-subsection {
+  margin-top: 26px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 84px;
+}
+
+.chapter-subsection--depth-2,
+.chapter-subsection--depth-3 {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+  padding-left: 16px;
+  border-left: 2px solid var(--accent-border);
+}
+
+.chapter-subsection__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.chapter-subsection__num {
+  font-family: var(--font-meta);
+  font-size: 0.72em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.chapter-subsection__body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lesson-prose h4 {
+  font-family: var(--font-ui);
+  font-size: 1.24rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
 .lesson-figure {
   border-radius: 14px;
   overflow: hidden;
