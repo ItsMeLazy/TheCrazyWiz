@@ -2,18 +2,6 @@
   const { makeThumb, escapeHtml } = window.CrazyWizBlogs;
   const { sanitizeRichHtml } = window.CrazyWizRich;
 
-  const CODE_LANGS = [
-    ["javascript", "JavaScript"],
-    ["typescript", "TypeScript"],
-    ["html", "HTML"],
-    ["css", "CSS"],
-    ["python", "Python"],
-    ["json", "JSON"],
-    ["bash", "Bash"],
-    ["sql", "SQL"],
-    ["plaintext", "Plain Text"],
-  ];
-
   // =========================================================================
   // Shared Undo (Ctrl+Z) & Redo (Ctrl+R) History Manager (Blog + Learn)
   // =========================================================================
@@ -669,42 +657,23 @@
       } else if (block.type === "code") {
         const codeBox = document.createElement("div");
         codeBox.className = "editor-block__code";
-        const langOptions = CODE_LANGS.map(
-          ([val, label]) =>
-            `<option value="${val}"${(block.lang || "javascript") === val ? " selected" : ""}>${label}</option>`
-        ).join("");
         codeBox.innerHTML = `
           <div class="editor-block__code-bar">
-            <select class="editor-code-lang" aria-label="Code language">${langOptions}</select>
+            <input type="text" class="editor-code-lang" value="${escapeHtml(block.lang || "")}" placeholder="Language (e.g. Python, Rust, C++...)" aria-label="Code language" maxlength="40" />
             <button type="button" class="editor-code-copy">Copy</button>
           </div>
           <textarea class="editor-code-textarea" placeholder="Paste or type your code snippet here..." spellcheck="false">${escapeHtml(block.code || "")}</textarea>
-          <pre class="editor-code-preview"><code class="language-${escapeHtml(block.lang || "javascript")}"></code></pre>
         `;
-        const langSel = codeBox.querySelector(".editor-code-lang");
+        const langInp = codeBox.querySelector(".editor-code-lang");
         const ta = codeBox.querySelector(".editor-code-textarea");
         const copyBtn = codeBox.querySelector(".editor-code-copy");
-        const previewCode = codeBox.querySelector(".editor-code-preview code");
 
-        const syncHighlight = () => {
-          delete previewCode.dataset.highlighted;
-          previewCode.className = `language-${block.lang || "javascript"}`;
-          previewCode.textContent = block.code || "";
-          if (window.hljs) {
-            try {
-              window.hljs.highlightElement(previewCode);
-            } catch {}
-          }
-        };
-
-        langSel.addEventListener("change", () => {
-          block.lang = langSel.value;
-          syncHighlight();
-          StudioHistory.commit("blog");
+        langInp.addEventListener("input", () => {
+          block.lang = langInp.value;
+          StudioHistory.schedule("blog");
         });
         ta.addEventListener("input", () => {
           block.code = ta.value;
-          syncHighlight();
           StudioHistory.schedule("blog");
         });
         copyBtn.addEventListener("click", async () => {
@@ -712,7 +681,6 @@
           copyBtn.textContent = "Copied!";
           setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
         });
-        syncHighlight();
         wrap.appendChild(codeBox);
       } else if (block.type === "callout") {
         const box = document.createElement("div");
@@ -1358,7 +1326,7 @@
         state.blocks.push({ type: "image", url: "", caption: "" });
         renderBlocks();
       } else if (type === "code") {
-        state.blocks.push({ type: "code", lang: "javascript", code: "" });
+        state.blocks.push({ type: "code", lang: "", code: "" });
         renderBlocks();
       } else {
         state.blocks.push({ type, text: "", html: "" });

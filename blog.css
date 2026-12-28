@@ -513,6 +513,8 @@ body.article-body {
   margin: 0;
   padding: 16px;
   overflow-x: auto;
+  background: #1f242c;
+  color: #eef2f7;
   font-size: 0.92rem;
   line-height: 1.6;
 }
@@ -521,7 +523,7 @@ body.article-body {
   background: none !important;
   border: none !important;
   padding: 0 !important;
-  color: inherit !important;
+  color: #eef2f7 !important;
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 

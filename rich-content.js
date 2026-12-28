@@ -1,4 +1,4 @@
-/* Shared rich-text sanitizer, callout & Highlight.js code-block renderer */
+/* Shared rich-text sanitizer, callout & clean plain-text code-block renderer */
 window.CrazyWizRich = (() => {
   const ALLOWED_TAGS = new Set([
     "B",
@@ -64,20 +64,10 @@ window.CrazyWizRich = (() => {
     return Array.from(tpl.content.childNodes).map(cleanNode).join("");
   };
 
-  const LANG_LABELS = {
-    javascript: "JavaScript",
-    typescript: "TypeScript",
-    html: "HTML",
-    css: "CSS",
-    python: "Python",
-    json: "JSON",
-    bash: "Bash",
-    sql: "SQL",
-    plaintext: "Plain Text",
+  const getLangLabel = (lang) => {
+    const trimmed = String(lang || "").trim();
+    return trimmed || "Code";
   };
-
-  const getLangLabel = (lang) =>
-    LANG_LABELS[String(lang || "plaintext").toLowerCase()] || String(lang || "Code");
 
   const getBlockInnerHtml = (block) => {
     if (block.html) return sanitizeRichHtml(block.html);
@@ -109,8 +99,7 @@ window.CrazyWizRich = (() => {
       `;
     }
     if (block.type === "code") {
-      const lang = String(block.lang || "javascript").toLowerCase();
-      const label = getLangLabel(lang);
+      const label = getLangLabel(block.lang);
       const code = escapeHtml(block.code || block.text || "");
       return `
         <div class="cw-codeblock">
@@ -118,7 +107,7 @@ window.CrazyWizRich = (() => {
             <span class="cw-codeblock__lang">${escapeHtml(label)}</span>
             <button type="button" class="cw-codeblock__copy" data-copy-code>Copy</button>
           </div>
-          <pre class="cw-codeblock__pre"><code class="language-${escapeHtml(lang)}">${code}</code></pre>
+          <pre class="cw-codeblock__pre"><code>${code}</code></pre>
         </div>
       `;
     }
@@ -132,19 +121,10 @@ window.CrazyWizRich = (() => {
   };
 
   /**
-   * Applies Highlight.js syntax coloring and wires 1-click Copy buttons.
+   * Wires 1-click Copy buttons on rendered code blocks.
    */
   const enhanceBlocks = (container) => {
     if (!container) return;
-    if (window.hljs) {
-      container.querySelectorAll(".cw-codeblock pre code").forEach((codeEl) => {
-        try {
-          window.hljs.highlightElement(codeEl);
-        } catch {
-          // Ignore unknown language
-        }
-      });
-    }
     container.querySelectorAll("[data-copy-code]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const block = btn.closest(".cw-codeblock");

@@ -7,18 +7,6 @@ window.CrazyWizLearnAdmin = (() => {
   const scheduleLearn = () => hist() && hist().schedule("learn");
   const resetLearn = () => hist() && hist().reset("learn");
 
-  const CODE_LANGS = [
-    ["javascript", "JavaScript"],
-    ["typescript", "TypeScript"],
-    ["html", "HTML"],
-    ["css", "CSS"],
-    ["python", "Python"],
-    ["json", "JSON"],
-    ["bash", "Bash"],
-    ["sql", "SQL"],
-    ["plaintext", "Plain Text"],
-  ];
-
   const learnCount = document.getElementById("learn-count");
   const overviewEl = document.getElementById("learn-overview");
   const editorEl = document.getElementById("learn-editor");
@@ -300,42 +288,23 @@ window.CrazyWizLearnAdmin = (() => {
       } else if (block.type === "code") {
         const codeBox = document.createElement("div");
         codeBox.className = "editor-block__code";
-        const langOptions = CODE_LANGS.map(
-          ([val, label]) =>
-            `<option value="${val}"${(block.lang || "javascript") === val ? " selected" : ""}>${label}</option>`
-        ).join("");
         codeBox.innerHTML = `
           <div class="editor-block__code-bar">
-            <select class="editor-code-lang" aria-label="Code language">${langOptions}</select>
+            <input type="text" class="editor-code-lang" value="${escapeHtml(block.lang || "")}" placeholder="Language (e.g. Python, Rust, C++...)" aria-label="Code language" maxlength="40" />
             <button type="button" class="editor-code-copy">Copy</button>
           </div>
           <textarea class="editor-code-textarea" placeholder="Paste or type your code snippet here..." spellcheck="false">${escapeHtml(block.code || "")}</textarea>
-          <pre class="editor-code-preview"><code class="language-${escapeHtml(block.lang || "javascript")}"></code></pre>
         `;
-        const langSel = codeBox.querySelector(".editor-code-lang");
+        const langInp = codeBox.querySelector(".editor-code-lang");
         const ta = codeBox.querySelector(".editor-code-textarea");
         const copyBtn = codeBox.querySelector(".editor-code-copy");
-        const previewCode = codeBox.querySelector(".editor-code-preview code");
 
-        const syncHighlight = () => {
-          delete previewCode.dataset.highlighted;
-          previewCode.className = `language-${block.lang || "javascript"}`;
-          previewCode.textContent = block.code || "";
-          if (window.hljs) {
-            try {
-              window.hljs.highlightElement(previewCode);
-            } catch {}
-          }
-        };
-
-        langSel.addEventListener("change", () => {
-          block.lang = langSel.value;
-          syncHighlight();
-          commitLearn();
+        langInp.addEventListener("input", () => {
+          block.lang = langInp.value;
+          scheduleLearn();
         });
         ta.addEventListener("input", () => {
           block.code = ta.value;
-          syncHighlight();
           scheduleLearn();
         });
         copyBtn.addEventListener("click", async () => {
@@ -343,7 +312,6 @@ window.CrazyWizLearnAdmin = (() => {
           copyBtn.textContent = "Copied!";
           setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
         });
-        syncHighlight();
         wrap.appendChild(codeBox);
       } else if (block.type === "callout") {
         const box = document.createElement("div");
@@ -538,7 +506,7 @@ window.CrazyWizLearnAdmin = (() => {
             sub.blocks.push({ type: "image", url: "", caption: "" });
             renderEditableBlocksInto(blocksWrap, sub);
           } else if (t === "code") {
-            sub.blocks.push({ type: "code", lang: "javascript", code: "" });
+            sub.blocks.push({ type: "code", lang: "", code: "" });
             renderEditableBlocksInto(blocksWrap, sub);
           } else {
             sub.blocks.push({ type: t, text: "", html: "" });
@@ -842,7 +810,7 @@ window.CrazyWizLearnAdmin = (() => {
         ch.blocks.push({ type: "image", url: "", caption: "" });
         renderEditableBlocksInto(lessonBlocksEl, ch);
       } else if (type === "code") {
-        ch.blocks.push({ type: "code", lang: "javascript", code: "" });
+        ch.blocks.push({ type: "code", lang: "", code: "" });
         renderEditableBlocksInto(lessonBlocksEl, ch);
       } else {
         ch.blocks.push({ type, text: "", html: "" });
