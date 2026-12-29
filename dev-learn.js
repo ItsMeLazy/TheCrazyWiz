@@ -477,16 +477,40 @@ window.CrazyWizLearnAdmin = (() => {
       card.id = anchorId;
       card.className = `learn-sub-card${depth > 1 ? " learn-sub-card--nested" : ""}`;
 
-      // Header row: Section number + add nested subsection + delete
+      // Header row: Section number + inline up/down arrows + add nested subsection + delete
       const head = document.createElement("div");
       head.className = "learn-sub-card__head";
       head.innerHTML = `
-        <span class="learn-sub-card__num">Section ${numLabel}</span>
+        <div class="learn-sub-card__left">
+          <span class="learn-sub-card__num">Section ${numLabel}</span>
+          <button type="button" class="learn-sub-move" data-sub-up title="Move section up"${idx === 0 ? " disabled" : ""}>&uarr;</button>
+          <button type="button" class="learn-sub-move" data-sub-down title="Move section down"${idx === list.length - 1 ? " disabled" : ""}>&darr;</button>
+        </div>
         <div style="display:flex;gap:6px;">
           <button type="button" class="cover-ctrl-btn" data-sub-add-child>+ Sub-section</button>
           <button type="button" class="cover-ctrl-btn" data-sub-del>Delete</button>
         </div>
       `;
+      head.querySelector("[data-sub-up]").addEventListener("click", () => {
+        if (idx === 0) return;
+        commitLearn();
+        const [item] = list.splice(idx, 1);
+        list.splice(idx - 1, 0, item);
+        const newAnchor = `edit-sec-${[...prefixNums, idx].join("-")}`;
+        activeSidebarKey = newAnchor;
+        renderChapterPage(newAnchor, false);
+        commitLearn();
+      });
+      head.querySelector("[data-sub-down]").addEventListener("click", () => {
+        if (idx >= list.length - 1) return;
+        commitLearn();
+        const [item] = list.splice(idx, 1);
+        list.splice(idx + 1, 0, item);
+        const newAnchor = `edit-sec-${[...prefixNums, idx + 2].join("-")}`;
+        activeSidebarKey = newAnchor;
+        renderChapterPage(newAnchor, false);
+        commitLearn();
+      });
       head.querySelector("[data-sub-add-child]").addEventListener("click", () => {
         commitLearn();
         if (!Array.isArray(sub.subchapters)) sub.subchapters = [];
@@ -617,8 +641,73 @@ window.CrazyWizLearnAdmin = (() => {
   };
 
   // =========================================================================
-  // Sidebar Tree (Chapters = Pages, Subsections = Scroll Anchors on Same Page)
+  // Sidebar Tree (Chapters = Pages, Subsections = Draggable VSCode-Style Tree)
   // =========================================================================
+  let draggedSub = null; // { parentList, index, node }
+
+  const clearTreeDropClasses = () => {
+    sidebarTree
+      .querySelectorAll(".drop-before, .drop-after, .drop-inside, .is-dragging")
+      .forEach((el) => el.classList.remove("drop-before", "drop-after", "drop-inside", "is-dragging"));
+  };
+
+  const isDescendantNode = (root, target) => {
+    if (!root || !target) return false;
+    if (root === target) return true;
+    return (root.subchapters || []).some((child) => isDescendantNode(child, target));
+  };
+
+  const findNodeLocation = (targetNode) => {
+    const search = (list, cIdx, prefixNums) => {
+      for (let i = 0; i < (list || []).length; i += 1) {
+        const nums = [...prefixNums, i + 1];
+        if (list[i] === targetNode) {
+          return { chapterIdx: cIdx, anchorId: `edit-sec-${nums.join("-")}` };
+        }
+        const deep = search(list[i].subchapters, cIdx, nums);
+        if (deep) return deep;
+      }
+      return null;
+    };
+    for (let cIdx = 0; cIdx < (activeProject?.chapters || []).length; cIdx += 1) {
+      const found = search(activeProject.chapters[cIdx].subchapters, cIdx, [cIdx + 1]);
+      if (found) return found;
+    }
+    return null;
+  };
+
+  const performSubsectionDrop = (targetNode, targetList, targetIdx, mode) => {
+    if (!draggedSub) return;
+    const { parentList, index, node } = draggedSub;
+    draggedSub = null;
+    clearTreeDropClasses();
+
+    if (targetNode && isDescendantNode(node, targetNode)) return;
+
+    commitLearn();
+    if (mode === "inside") {
+      if (!targetNode) return;
+      if (!Array.isArray(targetNode.subchapters)) targetNode.subchapters = [];
+      parentList.splice(index, 1);
+      targetNode.subchapters.push(node);
+    } else {
+      let insertAt = mode === "before" ? targetIdx : targetIdx + 1;
+      parentList.splice(index, 1);
+      if (parentList === targetList && index < insertAt) insertAt -= 1;
+      targetList.splice(insertAt, 0, node);
+    }
+
+    const loc = findNodeLocation(node);
+    if (loc) {
+      activeChapterIdx = loc.chapterIdx;
+      activeSidebarKey = loc.anchorId;
+      renderChapterPage(loc.anchorId, false);
+    } else {
+      renderChapterPage();
+    }
+    commitLearn();
+  };
+
   const renderSidebarSubnodes = (nodes, cIdx, prefixNums, depth) => {
     (nodes || []).forEach((node, idx) => {
       const nums = [...prefixNums, idx + 1];
@@ -629,11 +718,54 @@ window.CrazyWizLearnAdmin = (() => {
       const row = document.createElement("div");
       row.className = `learn-tree-row learn-tree-row--sub${isActive ? " is-active" : ""}`;
       row.style.marginLeft = `${Math.min(depth, 5) * 14}px`;
+      row.draggable = true;
+      row.dataset.treeAnchor = anchorId;
       row.innerHTML = `
+        <span class="learn-tree-grip" title="Drag to reorder or nest" aria-hidden="true">&#8942;&#8942;</span>
         <button type="button" class="learn-tree-select" data-sel>${numLabel}. ${escapeHtml(node.title || "Untitled")}</button>
         <button type="button" class="learn-tree-mini" data-add-child title="Add nested subsection">+</button>
         <button type="button" class="learn-tree-mini learn-tree-mini--del" data-del title="Delete">&times;</button>
       `;
+
+      row.addEventListener("dragstart", (e) => {
+        draggedSub = { parentList: nodes, index: idx, node };
+        row.classList.add("is-dragging");
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", node.id || anchorId);
+        }
+      });
+
+      row.addEventListener("dragend", () => {
+        draggedSub = null;
+        clearTreeDropClasses();
+      });
+
+      row.addEventListener("dragover", (e) => {
+        if (!draggedSub || isDescendantNode(draggedSub.node, node)) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        const rect = row.getBoundingClientRect();
+        const ratio = (e.clientY - rect.top) / Math.max(1, rect.height);
+        row.classList.remove("drop-before", "drop-after", "drop-inside");
+        if (ratio < 0.28) row.classList.add("drop-before");
+        else if (ratio > 0.72) row.classList.add("drop-after");
+        else row.classList.add("drop-inside");
+      });
+
+      row.addEventListener("dragleave", () => {
+        row.classList.remove("drop-before", "drop-after", "drop-inside");
+      });
+
+      row.addEventListener("drop", (e) => {
+        if (!draggedSub || isDescendantNode(draggedSub.node, node)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = row.getBoundingClientRect();
+        const ratio = (e.clientY - rect.top) / Math.max(1, rect.height);
+        const mode = ratio < 0.28 ? "before" : ratio > 0.72 ? "after" : "inside";
+        performSubsectionDrop(node, nodes, idx, mode);
+      });
 
       row.querySelector("[data-sel]").addEventListener("click", () => {
         activeSidebarKey = anchorId;
@@ -692,11 +824,31 @@ window.CrazyWizLearnAdmin = (() => {
 
       const row = document.createElement("div");
       row.className = `learn-tree-row${isActive ? " is-active" : ""}`;
+      row.dataset.treeChapter = String(cIdx);
       row.innerHTML = `
         <button type="button" class="learn-tree-select" data-sel>${cIdx + 1}. ${escapeHtml(ch.title || "Untitled Chapter")}</button>
         <button type="button" class="learn-tree-mini" data-add-child title="Add subsection inside this chapter">+</button>
         <button type="button" class="learn-tree-mini learn-tree-mini--del" data-del title="Delete chapter">&times;</button>
       `;
+
+      // Dropping a subsection onto a Chapter row promotes/moves it to a top-level section of that Chapter
+      row.addEventListener("dragover", (e) => {
+        if (!draggedSub) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        row.classList.add("drop-inside");
+      });
+
+      row.addEventListener("dragleave", () => {
+        row.classList.remove("drop-inside");
+      });
+
+      row.addEventListener("drop", (e) => {
+        if (!draggedSub) return;
+        e.preventDefault();
+        e.stopPropagation();
+        performSubsectionDrop(ch, ch.subchapters || (ch.subchapters = []), 0, "inside");
+      });
 
       row.querySelector("[data-sel]").addEventListener("click", () => {
         activeChapterIdx = cIdx;
