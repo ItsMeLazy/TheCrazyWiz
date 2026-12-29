@@ -29,13 +29,13 @@
     switchEl.textContent = "Switch to Dev Learn \u2192";
     switchEl.href = "learn.html?realm=dev";
     subtitleEl.textContent =
-      "Step-by-step creative lessons on color, character design, and whimsical motion.";
+      "Not a formal art course \u2014 just my own sketches, discoveries, and notes as I explore. Come learn along with me.";
   } else {
     badgeEl.textContent = "Dev Workshop";
     switchEl.textContent = "Switch to Creative Learn \u2192";
     switchEl.href = "learn.html?realm=creative";
     subtitleEl.textContent =
-      "Guided coding lessons, SVG tricks, and hands-on web walkthroughs.";
+      "Not another textbook or official docs \u2014 just my own notes as I figure things out. Let\u2019s learn it together.";
   }
 
   const countTree = (list) =>

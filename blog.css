@@ -426,6 +426,25 @@ body.article-body {
   line-height: 1.25;
 }
 
+.article-prose ul,
+.article-prose ol,
+.article-prose .cw-list {
+  padding-left: 26px;
+}
+
+.article-prose li {
+  padding-left: 4px;
+}
+
+.article-prose li + li {
+  margin-top: 8px;
+}
+
+.article-prose li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .article-prose code {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.86em;

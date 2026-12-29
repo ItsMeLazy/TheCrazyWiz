@@ -292,6 +292,25 @@ body.course-body {
   margin-top: 8px;
 }
 
+.lesson-prose ul,
+.lesson-prose ol,
+.lesson-prose .cw-list {
+  padding-left: 26px;
+}
+
+.lesson-prose li {
+  padding-left: 4px;
+}
+
+.lesson-prose li + li {
+  margin-top: 8px;
+}
+
+.lesson-prose li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .lesson-prose code {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.86em;

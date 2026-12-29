@@ -504,7 +504,11 @@
 
   const updateReadTime = () => {
     const words = state.blocks
-      .map((b) => b.text || "")
+      .map((b) =>
+        b.type === "list" && Array.isArray(b.items)
+          ? b.items.map((it) => (typeof it === "string" ? it : it.text || "")).join(" ")
+          : b.text || ""
+      )
       .join(" ")
       .trim()
       .split(/\s+/)
@@ -682,6 +686,84 @@
           setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
         });
         wrap.appendChild(codeBox);
+      } else if (block.type === "list") {
+        if (!Array.isArray(block.items) || block.items.length === 0) {
+          block.items = [{ text: "", html: "" }];
+        }
+        const listBox = document.createElement("div");
+        listBox.className = "editor-block__list";
+
+        const bar = document.createElement("div");
+        bar.className = "editor-list-bar";
+        bar.innerHTML = `
+          <button type="button" class="editor-list-mode${!block.ordered ? " is-active" : ""}" data-list-mode="ul">&bull; Bullets</button>
+          <button type="button" class="editor-list-mode${block.ordered ? " is-active" : ""}" data-list-mode="ol">1. Numbered</button>
+          <button type="button" class="editor-list-mode" data-list-add>+ Add point</button>
+        `;
+        bar.querySelector('[data-list-mode="ul"]').addEventListener("click", () => {
+          block.ordered = false;
+          renderBlocks();
+          StudioHistory.commit("blog");
+        });
+        bar.querySelector('[data-list-mode="ol"]').addEventListener("click", () => {
+          block.ordered = true;
+          renderBlocks();
+          StudioHistory.commit("blog");
+        });
+        bar.querySelector("[data-list-add]").addEventListener("click", () => {
+          block.items.push({ text: "", html: "" });
+          renderBlocks();
+          const lis = editorBlocksEl.children[index]?.querySelectorAll(".editor-list-item");
+          if (lis && lis.length) lis[lis.length - 1].focus();
+          StudioHistory.commit("blog");
+        });
+        listBox.appendChild(bar);
+
+        const listEl = document.createElement(block.ordered ? "ol" : "ul");
+        listEl.className = "editor-list-items";
+        block.items.forEach((item, itemIdx) => {
+          if (typeof item === "string") {
+            block.items[itemIdx] = { text: item, html: "" };
+            item = block.items[itemIdx];
+          }
+          const li = document.createElement("li");
+          li.className = "editable-field editor-list-item";
+          li.contentEditable = "true";
+          li.dataset.placeholder = "Write a point... (Enter for next point)";
+          if (item.html) li.innerHTML = sanitizeRichHtml(item.html);
+          else li.textContent = item.text || "";
+
+          li.addEventListener("input", () => {
+            item.text = li.textContent;
+            item.html = sanitizeRichHtml(li.innerHTML);
+            updateReadTime();
+            StudioHistory.schedule("blog");
+          });
+          li.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              StudioHistory.commit("blog");
+              block.items.splice(itemIdx + 1, 0, { text: "", html: "" });
+              renderBlocks();
+              const lis = editorBlocksEl.children[index]?.querySelectorAll(".editor-list-item");
+              if (lis && lis[itemIdx + 1]) lis[itemIdx + 1].focus();
+              StudioHistory.commit("blog");
+            } else if (event.key === "Backspace" && !li.textContent.trim() && block.items.length > 1) {
+              event.preventDefault();
+              StudioHistory.commit("blog");
+              block.items.splice(itemIdx, 1);
+              renderBlocks();
+              const lis = editorBlocksEl.children[index]?.querySelectorAll(".editor-list-item");
+              const target = lis && lis[Math.max(0, itemIdx - 1)];
+              if (target) target.focus();
+              StudioHistory.commit("blog");
+            }
+          });
+          listEl.appendChild(li);
+          if (index === focusIndex && itemIdx === 0) setTimeout(() => li.focus(), 0);
+        });
+        listBox.appendChild(listEl);
+        wrap.appendChild(listBox);
       } else if (block.type === "callout") {
         const box = document.createElement("div");
         box.className = "editor-block__callout";
@@ -733,6 +815,8 @@
         });
 
         el.addEventListener("keydown", (event) => {
+          const sel = window.getSelection();
+          if (sel && sel.anchorNode && findAncestorTag(sel.anchorNode, "LI", el)) return;
           if (event.key === "Enter" && !event.shiftKey) {
             event.preventDefault();
             StudioHistory.commit("blog");
@@ -1328,6 +1412,9 @@
       } else if (type === "code") {
         state.blocks.push({ type: "code", lang: "", code: "" });
         renderBlocks();
+      } else if (type === "list") {
+        state.blocks.push({ type: "list", ordered: false, items: [{ text: "", html: "" }] });
+        renderBlocks(state.blocks.length - 1);
       } else {
         state.blocks.push({ type, text: "", html: "" });
         renderBlocks(state.blocks.length - 1);

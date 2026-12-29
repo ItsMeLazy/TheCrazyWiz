@@ -116,6 +116,9 @@
         <button type="button" class="fmt-btn" data-fmt="subscript" title="Subscript">x<sub>2</sub></button>
         <button type="button" class="fmt-btn" data-fmt="inlineCode" title="Inline code (click again to remove)">&lt;/&gt;</button>
         <span class="fmt-sep" aria-hidden="true"></span>
+        <button type="button" class="fmt-btn" data-fmt="insertUnorderedList" title="Bullet points">&bull; List</button>
+        <button type="button" class="fmt-btn" data-fmt="insertOrderedList" title="Numbered points">1. List</button>
+        <span class="fmt-sep" aria-hidden="true"></span>
         <select id="fmt-font-select" class="fmt-select" aria-label="Font family" title="Apply font to selected text">
           <option value="">Font: Default</option>
           <option value="ft-serif">Editorial Serif (Lora)</option>
@@ -224,6 +227,7 @@
           <!-- Quick Add Block Strip right at the end of the article -->
           <div class="inline-add-strip">
             <button type="button" class="inline-add-btn" data-add-block="p">+ Paragraph</button>
+            <button type="button" class="inline-add-btn" data-add-block="list">+ Points</button>
             <button type="button" class="inline-add-btn" data-add-block="h2">+ Heading</button>
             <button type="button" class="inline-add-btn" data-add-block="h3">+ Subheading</button>
             <button type="button" class="inline-add-btn" data-add-block="quote">+ Quote</button>
@@ -433,6 +437,7 @@
 
             <div class="inline-add-strip">
               <button type="button" class="inline-add-btn" data-learn-add-block="p">+ Paragraph</button>
+              <button type="button" class="inline-add-btn" data-learn-add-block="list">+ Points</button>
               <button type="button" class="inline-add-btn" data-learn-add-block="h2">+ Heading</button>
               <button type="button" class="inline-add-btn" data-learn-add-block="h3">+ Subheading</button>
               <button type="button" class="inline-add-btn" data-learn-add-block="quote">+ Quote</button>

@@ -13,6 +13,9 @@ window.CrazyWizRich = (() => {
     "CODE",
     "BR",
     "SPAN",
+    "UL",
+    "OL",
+    "LI",
   ]);
   const ALLOWED_FONT_CLASSES = new Set([
     "ft-serif",
@@ -89,6 +92,18 @@ window.CrazyWizRich = (() => {
     }
     if (block.type === "quote") {
       return `<blockquote>${getBlockInnerHtml(block)}</blockquote>`;
+    }
+    if (block.type === "list") {
+      const tag = block.ordered ? "ol" : "ul";
+      const items = Array.isArray(block.items) ? block.items : [];
+      const liHtml = items
+        .filter((it) => (it && (it.html || it.text || (typeof it === "string" && it.trim()))))
+        .map((it) => {
+          if (typeof it === "string") return `<li>${escapeHtml(it)}</li>`;
+          return `<li>${it.html ? sanitizeRichHtml(it.html) : escapeHtml(it.text || "")}</li>`;
+        })
+        .join("");
+      return liHtml ? `<${tag} class="cw-list">${liHtml}</${tag}>` : "";
     }
     if (block.type === "callout") {
       return `
