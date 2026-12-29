@@ -11,7 +11,7 @@ function slugify(text) {
 
 function sanitizeBlocks(rawBlocks) {
   if (!Array.isArray(rawBlocks)) return [];
-  const allowed = new Set(["p", "h2", "h3", "quote", "callout", "code", "image"]);
+  const allowed = new Set(["p", "h2", "h3", "quote", "callout", "code", "image", "list"]);
   return rawBlocks
     .filter((b) => b && allowed.has(b.type))
     .map((b) => {
@@ -25,8 +25,27 @@ function sanitizeBlocks(rawBlocks) {
       if (b.type === "code") {
         return {
           type: "code",
-          lang: String(b.lang || "javascript").trim().toLowerCase(),
+          lang: String(b.lang || "").trim().slice(0, 40),
           code: String(b.code || b.text || ""),
+        };
+      }
+      if (b.type === "list") {
+        const items = Array.isArray(b.items)
+          ? b.items
+              .map((it) =>
+                typeof it === "string"
+                  ? { text: it.trim(), html: "" }
+                  : {
+                      text: String((it && it.text) || "").trim(),
+                      html: it && it.html ? String(it.html) : "",
+                    }
+              )
+              .filter((it) => it.text || it.html)
+          : [];
+        return {
+          type: "list",
+          ordered: Boolean(b.ordered),
+          items,
         };
       }
       return {
@@ -35,7 +54,11 @@ function sanitizeBlocks(rawBlocks) {
         html: b.html ? String(b.html) : "",
       };
     })
-    .filter((b) => b.text || b.html || b.url || b.code);
+    .filter((b) =>
+      b.type === "list"
+        ? Array.isArray(b.items) && b.items.length > 0
+        : b.text || b.html || b.url || b.code
+    );
 }
 
 function sanitizeChapters(rawChapters, prefix = "ch", depth = 0) {
