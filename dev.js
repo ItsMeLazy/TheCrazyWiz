@@ -237,6 +237,81 @@
     syncFormatBarState();
   };
 
+  const normalizeLinkUrl = (raw) => {
+    const val = String(raw || "").trim();
+    if (!val) return "";
+    if (/^(https?:\/\/|mailto:|\/|#)/i.test(val)) return val;
+    if (/^[a-z]+:/i.test(val)) return ""; // block javascript:, data:, etc.
+    return `https://${val}`;
+  };
+
+  const toggleLink = () => {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const editable = getActiveEditable(sel.anchorNode);
+    if (!editable) return;
+
+    const range = sel.getRangeAt(0).cloneRange();
+    const existingLink =
+      findAncestorTag(sel.anchorNode, "A", editable) ||
+      findAncestorTag(sel.focusNode, "A", editable) ||
+      findAncestorTag(range.commonAncestorContainer, "A", editable);
+
+    if (existingLink) {
+      const currentHref = existingLink.getAttribute("href") || "";
+      const nextRaw = prompt("Edit link URL (clear it to remove the link):", currentHref);
+      if (nextRaw === null) return;
+      if (!nextRaw.trim()) {
+        unwrapElement(existingLink);
+      } else {
+        const safe = normalizeLinkUrl(nextRaw);
+        if (!safe) return;
+        existingLink.setAttribute("href", safe);
+        if (/^https?:\/\//i.test(safe)) {
+          existingLink.setAttribute("target", "_blank");
+          existingLink.setAttribute("rel", "noopener noreferrer");
+        } else {
+          existingLink.removeAttribute("target");
+          existingLink.removeAttribute("rel");
+        }
+      }
+      commitActiveFormatChange(editable);
+      return;
+    }
+
+    const inputRaw = prompt("Enter URL (e.g. https://example.com):");
+    if (inputRaw === null) return;
+    const safeUrl = normalizeLinkUrl(inputRaw);
+    if (!safeUrl) return;
+
+    sel.removeAllRanges();
+    sel.addRange(range);
+
+    const a = document.createElement("a");
+    a.setAttribute("href", safeUrl);
+    if (/^https?:\/\//i.test(safeUrl)) {
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener noreferrer");
+    }
+
+    if (range.collapsed) {
+      a.textContent = inputRaw.trim();
+      range.insertNode(a);
+    } else {
+      const frag = range.extractContents();
+      stripNestedTags(frag, "a");
+      a.appendChild(frag);
+      range.insertNode(a);
+    }
+
+    const newRange = document.createRange();
+    newRange.selectNodeContents(a);
+    sel.removeAllRanges();
+    sel.addRange(newRange);
+    savedEditableRange = newRange.cloneRange();
+    commitActiveFormatChange(editable);
+  };
+
   const toggleInlineCode = () => {
     const sel = window.getSelection();
     if (!sel || sel.rangeCount === 0) return;
@@ -337,6 +412,11 @@
       let active = false;
       if (cmd === "inlineCode") {
         active = Boolean(findCodeInSelection(sel, editable));
+      } else if (cmd === "link") {
+        active = Boolean(
+          findAncestorTag(sel.anchorNode, "A", editable) ||
+            findAncestorTag(sel.focusNode, "A", editable)
+        );
       } else {
         try {
           active = Boolean(document.queryCommandState(cmd));
@@ -366,6 +446,8 @@
         const cmd = btn.getAttribute("data-fmt");
         if (cmd === "inlineCode") {
           toggleInlineCode();
+        } else if (cmd === "link") {
+          toggleLink();
         } else {
           document.execCommand(cmd, false, null);
           const active = document.activeElement;

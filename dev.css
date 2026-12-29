@@ -1600,6 +1600,21 @@ body[data-tool="float-image"] .editor-canvas {
   border: 1px solid var(--accent-border);
 }
 
+/* Inline Hyperlinks */
+.editor-blocks a,
+.learn-lesson-canvas a {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+.editor-blocks a:hover,
+.learn-lesson-canvas a:hover {
+  color: var(--accent);
+}
+
 /* H3 Subheading */
 .editor-block__h3 {
   font-family: var(--font-ui);

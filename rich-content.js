@@ -16,6 +16,7 @@ window.CrazyWizRich = (() => {
     "UL",
     "OL",
     "LI",
+    "A",
   ]);
   const ALLOWED_FONT_CLASSES = new Set([
     "ft-serif",
@@ -52,6 +53,20 @@ window.CrazyWizRich = (() => {
 
       if (tag === "BR") return "<br>";
       if (!ALLOWED_TAGS.has(tag)) return children;
+
+      if (tag === "A") {
+        const rawHref = (node.getAttribute("href") || "").trim();
+        const isSafe =
+          /^https?:\/\//i.test(rawHref) ||
+          /^mailto:/i.test(rawHref) ||
+          rawHref.startsWith("/") ||
+          rawHref.startsWith("#");
+        if (!isSafe) return children;
+        const external = /^https?:\/\//i.test(rawHref)
+          ? ' target="_blank" rel="noopener noreferrer"'
+          : "";
+        return `<a href="${escapeHtml(rawHref)}"${external}>${children}</a>`;
+      }
 
       if (tag === "SPAN") {
         const cls = Array.from(node.classList || []).find((c) =>
